@@ -1,5 +1,5 @@
 ---
-title: "Why MRI foundation models fail on new datasets"
+title: "Why frozen MRI features break on new datasets"
 description: "Why frozen features from brain MRI foundation models break on a new dataset: the information is there, but it points in a different direction in each dataset. And why broadly pretrained models beat brain-specific ones."
 tags: [Medical AI, Foundation models]
 ---
