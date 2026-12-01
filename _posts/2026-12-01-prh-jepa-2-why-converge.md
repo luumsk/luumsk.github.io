@@ -349,4 +349,4 @@ The paper's other limitations are less mathematical. Some modalities, such as ro
 
 </div>
 
-Next: how big is an alignment of 0.16 really? Post 3 derives the chance level of mutual nearest neighbours, and shows how scores move with $$N$$, $$\kappa$$ and network width.
+Next: [how big is an alignment of 0.16 really?](/blog/2026/prh-jepa-3-reading-an-alignment-number/) Post 3 derives the chance level of mutual nearest neighbours, and shows how scores move with $$N$$, $$\kappa$$ and network width.
