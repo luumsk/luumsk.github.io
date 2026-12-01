@@ -16,13 +16,14 @@ excerpt_separator: "<!--more-->"
 plugins:
   - jekyll-feed
   - jekyll-seo-tag
+  - jekyll-sitemap
 feed:
   path: blog/feed.xml
 
 defaults:
   - scope: { path: "" }
     values:
-      image: /assets/img/profile_picture.JPG
+      image: /assets/img/profile.jpg
   - scope: { path: "", type: posts }
     values:
       layout: post
@@ -30,3 +31,20 @@ defaults:
 exclude:
   - README.md
   - .DS_Store
+  - scripts/
+  - _plans/
+  - Gemfile
+  - Gemfile.lock
+  - run.sh
+
+# SEO (jekyll-seo-tag)
+twitter:
+  card: summary
+social:
+  name: "Luu Minh Sao Khue"
+  links:
+    - https://github.com/luumsk
+    - https://www.linkedin.com/in/lmsk
+    - https://orcid.org/0000-0002-6766-4966
+    - https://www.researchgate.net/profile/Minh-Sao-Khue-Luu
+    - https://scholar.google.com/citations?user=6Jzlw1QAAAAJ
