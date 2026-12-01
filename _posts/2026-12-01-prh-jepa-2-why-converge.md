@@ -41,6 +41,13 @@ The paper attaches one hypothesis to each ingredient:
 - **Multitask scaling** (objective and data). Each task, and each data point, rules out some candidate functions. A function that solves $$N$$ tasks also solves any $$M < N$$ of them, so fewer functions survive as tasks are added. With enough data, doing well on the training set (the *empirical risk*, $$\E_{x\sim\text{dataset}}$$) also means doing well on the real world (the *population risk*, $$\E_{x\sim\text{reality}}$$).
 - **Capacity** (function class). If one best representation exists, a larger model is more likely to be able to express it. So bigger models are more likely to find the same solution.
 - **Simplicity bias** (regularization). Deep networks prefer simple solutions, and bigger networks prefer them even more. So among the many functions that fit the data, large models tend to land on the same simple one.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Think of a puzzle with more and more clues. Every new clue (task or data point) rules out some answers, until very few fit them all. A bigger model can try more candidate answers, so it is more likely to find one that fits. And when several still fit, a preference for simple answers breaks the tie in the same way for every model.
+
 </div>
 
 These are hypotheses, not theorems. They explain why the set of good solutions might shrink, but not what the last remaining solution looks like. Section 4 of the paper offers one concrete answer, which it calls "one concrete candidate for the form of the platonic representation; other candidates could be arrived at from other modeling assumptions". The rest of this post works through it.
@@ -53,9 +60,16 @@ To get a precise answer, the paper simplifies the world a lot.
 <p class="box-title">The idealized world (Huh et al., Sec. 4.1)</p>
 - The world is a sequence of $$T$$ discrete **events** $$z_1, \dots, z_T$$, one per time step, drawn from some unknown distribution.
 - Each modality sees each event through a **bijective, deterministic** observation function: an image $$x_t = \mathrm{obs}_X(z_t)$$, a caption $$y_t = \mathrm{obs}_Y(z_t)$$.
+
 </div>
 
 **Deterministic** means the same event always gives the same observation. **Bijective** means the mapping is one-to-one in both directions: two different events never look the same, and every observation belongs to exactly one event. So an observation is just the event under another name. Nothing is lost and nothing is added. This assumption carries most of the argument below.
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+A bijective observation is a perfect translation. The photo and the caption are the same event written in two different languages, and nothing is lost in either direction. Any statistic about events therefore has an exact copy in each language.
+
+</div>
 
 A footnote in the paper offers a looser reading: an "event" can be anything that indexes observations, and the joint distribution of these indices is itself "the platonic reality".
 
@@ -103,6 +117,13 @@ $$
 - **Negative:** they appear together less often than chance (sun and storm).
 
 The second form, used in eq. 4 of the paper, follows from $$P_{\text{coor}}(x_a \mid x_b) = P_{\text{coor}}(x_a, x_b)/P(x_b)$$. It reads: how much does seeing $$x_b$$ raise the probability of $$x_a$$?
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+"Umbrella" and "rain" appear together far more often than chance would predict, so their PMI is high. "The" appears next to everything, so it co-occurs with "rain" very often, yet its PMI with "rain" is about 0: it is common, not related. PMI corrects for how popular each item is.
+
 </div>
 
 ## 4. A contrastive learner recovers PMI
@@ -149,6 +170,13 @@ $$
 <div class="box result" markdown="1">
 <p class="box-title">Result (Huh et al., eq. 3–5 and App. F.1)</p>
 The best possible score of a binary NCE learner is $$g^\star = K_{\text{PMI}} + c$$, with $$c = \log\frac{p_{\text{pos}}}{1 - p_{\text{pos}}}$$. In plain words: a learner that only learns to spot real pairs ends up measuring similarity as PMI.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+To tell real pairs from random ones, the most useful clue is: how much more often do these two appear together than they would by chance? That clue is exactly PMI. A learner that plays the game as well as possible is forced to discover it, without ever being told about PMI.
+
 </div>
 
 **The InfoNCE version.** SimCLR-style learners play a slightly different game, called InfoNCE (eq. 26). They are shown one anchor $$x$$ and $$K + 1$$ candidates: one real partner and $$K$$ random ones. They must pick the real partner, using a softmax over the scores $$e^{g(x, \cdot)/\tau}$$, where $$\tau$$ is a temperature. The loss is a cross-entropy, so it is smallest when the softmax equals the true probability that candidate $$i$$ is the real partner. Bayes' rule gives that probability:
@@ -190,6 +218,12 @@ The paper gives a sufficient condition (App. F.2, Prop. F.1):
 
 Under these conditions, adding a suitable constant $$C$$ makes the matrix **diagonally dominant**: each diagonal entry is larger than the sum of the absolute values of the other entries in its row. Such a matrix is PSD. In plain words: every event co-occurs with itself much more than with any other, and the other events are all roughly equally unrelated. The paper calls this condition "somewhat strict", and notes that exact equality is not needed for models to converge (Remark F.2).
 
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Not every table of similarities can be drawn as points in space. Distances between cities, for example, must satisfy the triangle inequality, or no map can show them. "PSD" is the matching consistency condition for a table of dot products. The constant $$c$$ makes every pair a bit more similar, which can turn an impossible table into a drawable one.
+
+</div>
+
 ## 6. From observations back to the world
 
 Since a bijection only renames events, it does not change any probability:
@@ -208,6 +242,13 @@ K_{\text{PMI}}(z_a, z_b) = \langle f_X(x_a), f_X(x_b)\rangle - c_X = \langle f_Y
 $$
 
 In plain words: a perfect contrastive learner on images and a perfect contrastive learner on text both measure similarity as the PMI of the world's events, up to a constant. The paper's summary: "find an embedding in which similarity equals PMI".
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Both models answer the same question, "which events go together?", about the same world. Since there is only one correct answer, they must give it, each written in its own coordinates. Their similarity tables then match, and the embeddings differ only by a rotation.
+
 </div>
 
 Two consequences tie back to the earlier posts:
@@ -253,6 +294,7 @@ Two variations show where the argument bends:
 
 - **$$p_{\text{pos}} = 0.5$$**, so $$c = 0$$ and the target is not PSD. Now the learned kernels miss $$K_{\text{PMI}}$$ by up to 1.36. Yet the two learners still agree exactly with each other, because they solve the same problem under different names.
 - **$$k = 1$$**, too little room. Ten random starts end in **three different** solutions (final losses 0.546, 0.562 and 0.573), so two learners can disagree. With $$k = 2$$ or $$k = 4$$, all ten runs reach the same loss.
+
 </div>
 
 The heart of the training code is three lines inside the loop:
@@ -304,6 +346,7 @@ The paper's other limitations are less mathematical. Some modalities, such as ro
 | $$A_{ab}, B_{ab}$$ | probability that $$(a,b)$$ is drawn as a positive / as a negative |
 | $$c_X$$, $$\tau$$ | per-modality offset, InfoNCE temperature |
 | $$M$$, $$s$$ | transition matrix and stationary distribution (example) |
+
 </div>
 
 Next: how big is an alignment of 0.16 really? Post 3 derives the chance level of mutual nearest neighbours, and shows how scores move with $$N$$, $$\kappa$$ and network width.

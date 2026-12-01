@@ -44,6 +44,12 @@ $$
 
 is the table of dot products between every pair of inputs. It records how similar the encoder thinks any two inputs are. In post 1 this table is called the **kernel** of the representation.
 
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+A Gram matrix is like a table of friendships. It does not record *where* each input sits, only how alike the model thinks every two inputs are. That is what makes it useful: two models that use completely different coordinates can still be compared through their tables.
+
+</div>
+
 The **trace** $$\tr(A) = \sum_i A_{ii}$$ is the sum of the diagonal. Two facts about it do most of the algebra in this series:
 
 - **Cyclic property:** $$\tr(AB) = \tr(BA)$$ whenever both products exist. So inside a trace, matrices can be rotated around: $$\tr(ABC) = \tr(CAB) = \tr(BCA)$$.
@@ -68,6 +74,12 @@ $$H$$ is the **centering matrix**. Three properties follow directly from its def
 - $$H^2 = H$$: centering twice is the same as centering once.
 
 The Gram matrix of the centered embeddings is $$F_cF_c^\top = HFF^\top H = HGH$$.
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Centering is like measuring everyone's height relative to the average height. If every embedding contains the same offset (say, every image is a bit bright), that shared part says nothing about how inputs *differ*, so we remove it before comparing.
+
+</div>
 
 One identity we need in post 1: for two Gram matrices $$K$$ and $$L$$,
 
@@ -94,6 +106,13 @@ The diagonal of $$C$$ holds the **variance** of each coordinate (how much it spr
 <div class="box def" markdown="1">
 <p class="box-title">Definition: whitened</p>
 An embedding $$h$$ is **whitened** if $$\E h = 0$$ and $$\E\,hh^\top = I_k$$. In plain words: every coordinate has mean 0 and variance 1, and no two coordinates are correlated. The cloud of points is a round ball, not a stretched ellipse.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Think of standardizing exam scores: each subject is rescaled to mean 0 and spread 1, and overlapping subjects are untangled so each one adds new information. A whitened embedding uses every one of its $$k$$ directions equally. No direction is wasted, and no direction dominates.
+
 </div>
 
 To whiten an embedding, center it and multiply by $$C^{-1/2}$$: $$\tilde h = C^{-1/2}(h - \E h)$$. Then $$\mathrm{Cov}(\tilde h) = C^{-1/2}\,C\,C^{-1/2} = I_k$$. Section 5 shows how to compute $$C^{-1/2}$$.
@@ -107,6 +126,7 @@ W = C^{-1/2} = \frac13\begin{pmatrix}2&-1\\-1&2\end{pmatrix}, \qquad WCW = I_2 .
 $$
 
 The point $$(3,3)$$ on the long axis maps to $$W(3,3)^\top = (1,1)$$: it is pulled in by a factor of 3. The point $$(1,-1)$$ on the short axis stays where it is.
+
 </div>
 
 <figure>
@@ -158,6 +178,13 @@ So if a training objective only rewards whitened embeddings with a certain Gram 
 <div class="box def" markdown="1">
 <p class="box-title">Definition: unique up to rotation</p>
 The solutions of a problem are **unique up to rotation** if they form exactly one orbit: every solution is $$Qh^\star$$ for some $$Q \in O(k)$$, and every such $$Qh^\star$$ is a solution. In plain words: all solutions are the same arrangement of points, only turned differently. For $$k = 1$$, $$O(1) = \{+1, -1\}$$, so this means "unique up to sign", as with an eigenvector.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Two maps of the same city, one drawn with north at the top and one with east at the top, are the same map. Every distance and every neighbourhood is identical; only the page is turned. "Unique up to rotation" means all solutions are the same map turned differently. "Up to $$GL(k)$$" would also allow a *stretched* map, where distances change.
+
 </div>
 
 The **general linear group** $$GL(k)$$ is the set of all invertible $$k\times k$$ matrices. It also contains matrices that stretch and shear, which change dot products. So "unique up to $$GL(k)$$" is a much weaker statement than "unique up to $$O(k)$$": two solutions may then differ by a stretch, not only by a turn. Post 9 shows that next-token prediction pins down its embedding only up to $$GL(k)$$.
@@ -197,6 +224,13 @@ $$
 with equality exactly when the columns of $$V$$ span a top-$$k$$ eigenspace of $$A$$. If $$\lambda_k > \lambda_{k+1}$$, that space is unique, and the maximizers are exactly $$V = U_k Q$$ with $$Q \in O(k)$$, where $$U_k$$ holds the top $$k$$ eigenvectors.
 
 In plain words: to capture as much of $$A$$ as possible with $$k$$ directions, pick its top $$k$$ eigenvectors. Any rotation of them works equally well.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+The eigenvectors of $$A$$ are the directions along which $$A$$ acts most strongly, ranked by their eigenvalues. Keeping the top $$k$$ is like PCA keeping the $$k$$ directions of largest variance. If directions $$k$$ and $$k+1$$ are equally strong, there is no reason to prefer one, and the answer stops being unique.
+
 </div>
 
 *Why it holds.* Write $$\tr(V^\top A V) = \sum_i \lambda_i w_i$$ with weights $$w_i = \lVert V^\top u_i\rVert^2$$. Each weight lies between 0 and 1 (it is the squared length of a unit vector projected onto a subspace), and the weights add up to $$\sum_i w_i = \tr(V^\top V) = k$$. The best way to spend a total weight of $$k$$, with at most 1 per eigenvalue, is to put weight 1 on the $$k$$ largest eigenvalues and 0 on the rest. The condition $$\lambda_k > \lambda_{k+1}$$ rules out a tie at position $$k$$.
@@ -234,6 +268,13 @@ because no entry of an orthogonal matrix is larger than 1 in absolute value. Equ
 <div class="box result" markdown="1">
 <p class="box-title">Orthogonal Procrustes</p>
 The best rotation is $$R = UV^\top$$, where $$YX^\top = U\Sigma V^\top$$. The largest achievable $$\tr(R^\top YX^\top)$$ is $$\lVert YX^\top\rVert_*$$. If $$X$$ has rank $$k$$, the solution is unique.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Two people photograph the same constellation, holding their cameras at different angles. Procrustes finds how far to turn one photo so it lies on top of the other. It needs enough stars that are matched between the photos (pairs), and at least $$k$$ of them in general position, to pin the turn down.
+
 </div>
 
 The script checks this: for three points rotated by 60°, $$UV^\top$$ recovers exactly that rotation.
@@ -265,6 +306,12 @@ An embedding $$h : Z \to \R^k$$ has $$k$$ coordinate functions $$h_1, \dots, h_k
 
 So a whitened embedding is the same thing as $$k$$ orthonormal functions that are all orthogonal to the constant function.
 
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+This is a weighted average, like a survey weighted by population: states that occur often count more than rare ones. Being "orthogonal to the constant" just means having mean 0, and "orthonormal" means unit variance and no correlation, which is whitening again.
+
+</div>
+
 *Used in:* posts 6, 8 and 9.
 
 ## 8. Graphs, Markov matrices and the spectral gap
@@ -278,6 +325,12 @@ A **positive-pair distribution** $$\pi(z, z')$$ says how often states $$z$$ and 
 
 Averaging a constant gives the same constant ($$T\mathbf 1 = \mathbf 1$$), so the top eigenvalue is $$\mu_0 = 1$$, with the constant function as eigenfunction. The other eigenvalues $$1 \ge \mu_1 \ge \mu_2 \ge \dots$$ describe how the graph splits into groups: an eigenvalue close to 1 belongs to a function that barely changes across edges, which separates groups joined by few edges. The eigenfunctions of $$T$$ are $$\phi_i = D^{-1/2}v_i$$, where the $$v_i$$ are the orthonormal eigenvectors of $$K_\pi$$. By section 7, the $$\phi_i$$ are orthonormal in $$L^2(p)$$.
 
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Picture a walker hopping between states along the edges. Inside a tightly linked group it moves around freely, but it rarely crosses a weak edge. The eigenfunctions with eigenvalues close to 1 are the patterns the walker hardly changes: roughly constant inside each group, different between groups. A large spectral gap means this group structure stands out clearly.
+
+</div>
+
 <div class="box example" markdown="1">
 <p class="box-title">Example: a four-state world</p>
 Take $$\Pi = \frac{1}{13}\begin{pmatrix}2&1&0&0\\1&2&0.5&0\\0&0.5&2&1\\0&0&1&2\end{pmatrix}$$: two tightly linked pairs $$\{z_1,z_2\}$$ and $$\{z_3,z_4\}$$, joined by one weak edge. The row sums give $$p = \tfrac{1}{13}(3,\,3.5,\,3.5,\,3)$$. The eigenvalues of $$K_\pi$$ are
@@ -287,6 +340,7 @@ $$
 $$
 
 and the first non-constant eigenfunction is $$\phi_1 \approx (-1.21,\,-0.77,\,0.77,\,1.21)$$ (up to sign). It has mean 0 and variance 1 under $$p$$: $$\sum_z p(z)\phi_1(z)^2 = 1$$. Its sign splits the world exactly at the weak edge. The gap after $$k = 1$$ is $$\mu_1 - \mu_2 = 0.497$$, which is large, so this one-dimensional embedding is unique up to sign.
+
 </div>
 
 <figure>
@@ -325,11 +379,18 @@ $$
 
 It is a kind of fingerprint of the distribution. It exists for every distribution, satisfies $$\lvert\varphi_X(t)\rvert \le 1$$ and $$\varphi_X(0) = 1$$, and it **determines the distribution**: two variables with the same $$\varphi$$ have the same distribution. For a standard Gaussian, $$\varphi(t) = e^{-t^2/2}$$.
 
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+The characteristic function probes a distribution with waves of every frequency $$t$$ and records how it responds, a bit like identifying a bell by the tones it rings. Two distributions that respond identically at every frequency are the same distribution.
+
+</div>
+
 From a sample $$x_1, \dots, x_n$$ we get the **empirical characteristic function** $$\hat\varphi(t) = \frac1n\sum_j e^{itx_j}$$. It is a plain average, so it is easy to differentiate and cheap to compute across many GPUs.
 
 <div class="box example" markdown="1">
 <p class="box-title">Example</p>
 For the sample $$\{-1, +1\}$$, $$\hat\varphi(t) = \tfrac12(e^{-it} + e^{it}) = \cos t$$. At $$t = 1$$ this is $$0.540$$, while a Gaussian would give $$e^{-1/2} = 0.607$$. The gap between the two curves measures how far the sample is from Gaussian.
+
 </div>
 
 *Used in:* post 7. LeJEPA's SIGReg compares $$\hat\varphi$$ of projected embeddings with $$e^{-t^2/2}$$.

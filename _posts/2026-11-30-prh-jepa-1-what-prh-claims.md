@@ -20,9 +20,16 @@ The source is Huh et al., [*The Platonic Representation Hypothesis*](https://arx
 <div class="box def" markdown="1">
 <p class="box-title">The Platonic Representation Hypothesis (Huh et al., Sec. 1)</p>
 Neural networks, trained with different objectives on different data and modalities, are converging to a shared statistical model of reality in their representation spaces.
+
 </div>
 
 The name comes from Plato's cave. In the allegory, prisoners see only shadows on a wall, never the objects that cast them. Here, the "objects" are the states of the world, $$z$$, which no model sees directly. A camera turns a state into an image $$x$$, and a person describing it turns it into a caption $$y$$: the images and captions are the shadows. A vision model learns from images, a language model from captions. If both end up organizing their inputs the same way, the natural explanation is that both are recovering the structure of the world behind the shadows.
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+One person draws a map of a city, and another writes walking directions. They use completely different "languages". But if both are accurate, they must agree on which places are close to which. The PRH says that, as models get better, they look more and more like two accurate descriptions of the same city.
+
+</div>
 
 <figure>
 <svg viewBox="0 0 660 230" role="img" aria-label="A world state z at the left produces an image x and a caption y. An image encoder maps x to a vector in R^n and a text encoder maps y to a vector in R^m. Each encoder gives an N by N kernel matrix over the same N paired samples, and an alignment metric compares the two kernels." style="width:100%;height:auto;color:var(--text);font:13px system-ui,sans-serif">
@@ -68,6 +75,13 @@ We cannot compare an image model's vectors (in $$\R^n$$) with a language model's
 - A **representation** is a function $$f : X \to \R^n$$.
 - Its **kernel** is $$K(x_i, x_j) = \langle f(x_i), f(x_j)\rangle$$: how similar the representation considers two inputs.
 - A **kernel-alignment metric** $$m(K_1, K_2) \in \R$$ measures how similar two kernels are. **Alignment** is the value of such a metric.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Compare two translations of a novel. Checking them word by word is pointless, since the languages differ. But you can check whether both translations put the same characters together in the same scenes. A kernel is that "who goes with whom" table, and alignment compares two such tables.
+
 </div>
 
 On a finite dataset the kernel is the Gram matrix of [part 0, §1](/blog/2026/prh-jepa-0-toolkit/): stack the $$N$$ embeddings as rows of $$F$$, and $$K = FF^\top$$ is the table of all pairwise similarities.
@@ -95,6 +109,13 @@ m_{\text{NN}} = \frac1N\sum_{i=1}^N \frac{1}{\kappa}\,\big\lvert S(\phi_i) \cap 
 $$
 
 In words: for each item, count how many of its $$\kappa$$ nearest neighbours the two models have in common, divide by $$\kappa$$, and average over all items. 1 means the models agree on every neighbourhood; 0 means they never share a neighbour.
+
+</div>
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+Ask two people to name, for each person in a group, their 10 closest friends. The score is the fraction of friends both people name. It only checks *who* is close, never *how* close.
+
 </div>
 
 <figure>
@@ -159,6 +180,7 @@ $$
 \mathrm{HSIC}(K, L) = \frac{1}{(N-1)^2}\tr(\bar K\bar L), \qquad
 \mathrm{CKA}(K, L) = \frac{\mathrm{HSIC}(K,L)}{\sqrt{\mathrm{HSIC}(K,K)\,\mathrm{HSIC}(L,L)}} .
 $$
+
 </div>
 
 HSIC (the Hilbert–Schmidt Independence Criterion) measures how much two kernels vary together, like a covariance between two tables. CKA divides it by the "variance" of each kernel, the way a correlation divides a covariance by two standard deviations.
@@ -176,6 +198,12 @@ $$
 $$
 
 Read each centered kernel as one long vector of $$N^2$$ numbers. Then CKA is the cosine of the angle between those two vectors. For Gram matrices this inner product is never negative, so CKA lies between 0 and 1.
+
+<div class="box intuition" markdown="1">
+<p class="box-title">Intuition</p>
+CKA looks at the whole similarity table at once: one global picture. Comparing two maps by all their pairwise distances, the long distances between far-apart suburbs dominate, and the street layout inside one neighbourhood barely counts. That is why CKA is sensitive to the global layout and almost blind to local detail.
+
+</div>
 
 **With a linear kernel, CKA becomes a squared correlation.** Let $$F$$ and $$G$$ be centered embedding matrices, so $$K = FF^\top$$ and $$L = GG^\top$$. Then
 
@@ -206,6 +234,7 @@ Take nine points in $$\R^2$$, in three clusters of three, centered at $$x = 0$$,
 | moving the middle cluster next to the far one | 1.000 | 0.716 | $$m_{\text{NN}}$$ cannot see the global layout |
 | shuffling which vector belongs to which point inside the middle cluster | 0.778 | 0.998 | CKA barely sees local structure |
 | stretching the vertical axis ×10 (an invertible linear map) | 0.667 | 0.940 | neither ignores $$GL(2)$$ |
+
 </div>
 
 The shuffle row can be checked by hand. In $$A$$, the middle-cluster points 3, 4 and 5 have nearest neighbours 4, 3 and 3. After the shuffle they have 5, 5 and 3. Only one of the three matches, so the middle cluster contributes 1/3 instead of 1, and $$m_{\text{NN}} = (6 + 1)/9 = 0.778$$. CKA barely moves: the shuffled distances, about 0.5, are tiny next to the distances of up to 12 between clusters, and CKA is dominated by those.
@@ -260,6 +289,7 @@ The paper is open about how big the effect is: the alignment in Fig. 3 "only rea
 | $$H$$, $$\bar K = KH$$ | centering matrix, centered kernel |
 | HSIC, CKA | how much two kernels vary together; its normalized version |
 | $$\alpha(i,j)$$ | 1 if $$i, j$$ are mutual neighbours, else 0 (CKNNA) |
+
 </div>
 
 Next: [why would representations converge at all?](/blog/2026/prh-jepa-2-why-converge/) The paper's answer is that contrastive learners recover a pointwise-mutual-information kernel, derived in full in post 2.
