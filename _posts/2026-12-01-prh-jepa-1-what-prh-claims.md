@@ -266,4 +266,4 @@ The paper is open about the scale of the result: the alignment in Fig. 3 "only r
 | $$\alpha(i,j)$$ | 1 if $$i, j$$ are mutual neighbours, else 0 (CKNNA) |
 </div>
 
-Next: why would representations converge at all? The paper's answer is that contrastive learners recover a pointwise-mutual-information kernel, derived in full in post 2.
+Next: [why would representations converge at all?](/blog/2026/prh-jepa-2-why-converge/) The paper's answer is that contrastive learners recover a pointwise-mutual-information kernel, derived in full in post 2.
