@@ -7,11 +7,13 @@ math: true
 
 {% include series-prh-jepa.html current=1 %}
 
-In 2024, Huh, Cheung, Wang and Isola argued that neural networks trained on images and networks trained on text are slowly learning the *same* representation of the world. They called it the **Platonic Representation Hypothesis** (PRH). Every piece of evidence for it, and every later theorem about it, depends on how "the same" is measured. This post states the claim precisely and derives the two metrics behind it. A nine-point example then shows what each metric can and cannot see.
+In 2024, Huh, Cheung, Wang and Isola argued that neural networks trained on images and networks trained on text are slowly learning the *same* picture of the world. They called this the **Platonic Representation Hypothesis** (PRH). Whether it holds depends on what "the same" means, and the paper measures it with specific formulas. This post states the claim precisely, derives the two measures behind the evidence, and uses a nine-point example to show what each measure can and cannot see.
 
 <!--more-->
 
 The source is Huh et al., [*The Platonic Representation Hypothesis*](https://arxiv.org/abs/2405.07987) (ICML 2024). Section numbers below refer to that paper. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/).
+
+**Code:** every number in this post comes from [`post1_metrics.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post1_metrics.py) (NumPy only, runs in under a second).
 
 ## 1. The claim
 
@@ -20,7 +22,7 @@ The source is Huh et al., [*The Platonic Representation Hypothesis*](https://arx
 Neural networks, trained with different objectives on different data and modalities, are converging to a shared statistical model of reality in their representation spaces.
 </div>
 
-The picture behind it is Plato's cave. There is a world with states $$z$$, which no model sees directly. A camera turns a state into an image $$x$$, and a person describing it turns it into a caption $$y$$. A vision model learns from the images, and a language model from the captions. If both models end up organizing their inputs in the same way, it is because both are recovering the structure of the world behind the images and the captions.
+The name comes from Plato's cave. In the allegory, prisoners see only shadows on a wall, never the objects that cast them. Here, the "objects" are the states of the world, $$z$$, which no model sees directly. A camera turns a state into an image $$x$$, and a person describing it turns it into a caption $$y$$: the images and captions are the shadows. A vision model learns from images, a language model from captions. If both end up organizing their inputs the same way, the natural explanation is that both are recovering the structure of the world behind the shadows.
 
 <figure>
 <svg viewBox="0 0 660 230" role="img" aria-label="A world state z at the left produces an image x and a caption y. An image encoder maps x to a vector in R^n and a text encoder maps y to a vector in R^m. Each encoder gives an N by N kernel matrix over the same N paired samples, and an alignment metric compares the two kernels." style="width:100%;height:auto;color:var(--text);font:13px system-ui,sans-serif">
@@ -46,53 +48,53 @@ The picture behind it is Plato's cave. There is a world with states $$z$$, which
     <text x="605" y="111">metric</text><text x="605" y="127">m(K, L)</text>
   </g>
 </svg>
-<figcaption>The measurement behind the PRH. Embeddings from the two models live in different spaces (ℝⁿ and ℝᵐ), so they cannot be compared directly. Their kernels over the same N image–caption pairs are both N×N matrices, so those can.</figcaption>
+<figcaption>How the PRH is measured. The two models' embeddings live in different spaces (ℝⁿ and ℝᵐ), so they cannot be compared directly. But their similarity tables (kernels) over the same N image–caption pairs are both N×N, so those can.</figcaption>
 </figure>
 
 Three words in the claim need pinning down:
 
-- **"Representation"** is an encoder, a function $$f : X \to \R^n$$.
-- **"Converging"** is a *trend*: a similarity score between models that rises as models get larger and more capable. It does not say that any two models are already equal.
-- **"Shared statistical model of reality"** is made precise in Section 4 of the paper, which argues that the common target is a kernel built from co-occurrence statistics of the world. That argument is post 2.
+- **"Representation"** means an encoder: a function $$f : X \to \R^n$$ that turns an input into a vector of numbers.
+- **"Converging"** means a *trend*: a similarity score between models that keeps rising as models get larger and better. It does not claim that any two models are already identical.
+- **"Shared statistical model of reality"** is made precise in Section 4 of the paper. The common target turns out to be a similarity measure built from how often things in the world appear together. That argument is post 2.
 
 The rest of this post is about the similarity score.
 
 ## 2. From a representation to a kernel
 
-The embeddings of an image model (in $$\R^n$$) and of a language model (in $$\R^m$$) cannot be compared coordinate by coordinate. The dimensions differ, and even when they match, there is no reason coordinate 17 should mean the same thing in both. The PRH therefore compares *how each model arranges the data*, using three definitions from Sec. 1:
+We cannot compare an image model's vectors (in $$\R^n$$) with a language model's vectors (in $$\R^m$$) number by number. The sizes may differ, and even when they match, there is no reason the 17th number should mean the same thing in both models. So the PRH compares something else: *which inputs each model considers similar*. It uses three definitions (Sec. 1):
 
 <div class="box def" markdown="1">
 <p class="box-title">Definitions (Huh et al., Sec. 1)</p>
 - A **representation** is a function $$f : X \to \R^n$$.
-- Its **kernel** is $$K(x_i, x_j) = \langle f(x_i), f(x_j)\rangle$$, which measures how similar the representation considers two inputs.
+- Its **kernel** is $$K(x_i, x_j) = \langle f(x_i), f(x_j)\rangle$$: how similar the representation considers two inputs.
 - A **kernel-alignment metric** $$m(K_1, K_2) \in \R$$ measures how similar two kernels are. **Alignment** is the value of such a metric.
 </div>
 
-On a finite dataset the kernel is the Gram matrix of [part 0, §1](/blog/2026/prh-jepa-0-toolkit/): stack the $$N$$ embeddings as rows of $$F$$, and $$K = FF^\top$$.
+On a finite dataset the kernel is the Gram matrix of [part 0, §1](/blog/2026/prh-jepa-0-toolkit/): stack the $$N$$ embeddings as rows of $$F$$, and $$K = FF^\top$$ is the table of all pairwise similarities.
 
-**Across modalities, pairs make the kernels comparable.** For images and text, the paper uses a paired dataset $$\{(x_i, y_i)\}_{i=1}^N$$: Wikipedia images and their captions (WIT). It compares
+**Pairs make the two kernels comparable.** For images and text, the paper uses a dataset of matched pairs $$\{(x_i, y_i)\}_{i=1}^N$$: Wikipedia images and their captions (the WIT dataset). It computes
 
 $$
 K_{\text{img}}(i,j) = \langle f_{\text{img}}(x_i), f_{\text{img}}(x_j)\rangle, \qquad K_{\text{text}}(i,j) = \langle f_{\text{text}}(y_i), f_{\text{text}}(y_j)\rangle
 $$
 
-(eq. 1–2). Both are $$N\times N$$ matrices indexed by the same items $$i, j$$, so any metric on pairs of matrices can compare them.
+(eq. 1–2). Both are $$N\times N$$ tables whose rows and columns refer to the same items $$i, j$$. So they can be compared entry by entry, with any metric for comparing two matrices.
 
-**What a kernel forgets.** By [part 0, §4](/blog/2026/prh-jepa-0-toolkit/), rotating every embedding leaves the kernel unchanged: $$K(Qf) = K(f)$$ for every $$Q \in O(n)$$. Any alignment measured through kernels is therefore *automatically "up to rotation"*. Two models whose embeddings differ by a rotation are perfectly aligned. This is the first appearance of the rotation that the Platonic Representation Theorem in post 8 is about.
+**What a kernel forgets.** By [part 0, §4](/blog/2026/prh-jepa-0-toolkit/), rotating every embedding does not change the kernel: $$K(Qf) = K(f)$$ for every rotation $$Q \in O(n)$$. So any alignment measured through kernels is automatically "up to rotation". If two models' embeddings differ only by a rotation, they are perfectly aligned. This is the first appearance of the rotation that the Platonic Representation Theorem in post 8 is about.
 
 ## 3. Mutual nearest neighbours
 
-The PRH's main metric asks a local question: *do the two models agree on which items are close to each item?*
+The PRH's main metric asks a local question: *for each item, do the two models agree on which other items are closest to it?*
 
 <div class="box def" markdown="1">
 <p class="box-title">Mutual κ-nearest-neighbour alignment (Huh et al., App. A, eq. 9–11)</p>
-Let $$\phi_i = f(x_i)$$ and $$\psi_i = g(y_i)$$ be the two models' embeddings of pair $$i$$, and let $$S(\phi_i)$$ be the set of indices of the $$\kappa$$ nearest neighbours of $$\phi_i$$ among $$\{\phi_j : j \ne i\}$$ (likewise $$S(\psi_i)$$). Then
+Let $$\phi_i = f(x_i)$$ and $$\psi_i = g(y_i)$$ be the two models' embeddings of pair $$i$$. Let $$S(\phi_i)$$ be the set of the $$\kappa$$ items closest to $$\phi_i$$ among all the others $$\{\phi_j : j \ne i\}$$, and likewise $$S(\psi_i)$$. Then
 
 $$
 m_{\text{NN}} = \frac1N\sum_{i=1}^N \frac{1}{\kappa}\,\big\lvert S(\phi_i) \cap S(\psi_i)\big\rvert \;\in [0, 1].
 $$
 
-For each item, count how many of its $$\kappa$$ neighbours the two models share, divide by $$\kappa$$, and average over items.
+In words: for each item, count how many of its $$\kappa$$ nearest neighbours the two models have in common, divide by $$\kappa$$, and average over all items. 1 means the models agree on every neighbourhood; 0 means they never share a neighbour.
 </div>
 
 <figure>
@@ -117,41 +119,41 @@ For each item, count how many of its $$\kappa$$ neighbours the two models share,
     <text x="160" y="222">image space: S = {1, 2, 3}</text><text x="500" y="222">text space: S = {1, 2, 4}</text>
   </g>
 </svg>
-<figcaption>Neighbourhoods of item i with κ = 3. Items 1 and 2 (teal) are neighbours in both spaces. Item 3 (pink) is a neighbour only in image space, and item 4 only in text space. Item i contributes 2/3 to the average.</figcaption>
+<figcaption>The neighbourhoods of item i with κ = 3. Items 1 and 2 (teal) are neighbours in both spaces. Item 3 (pink) is a neighbour only in image space, and item 4 only in text space. Item i contributes 2/3 to the average.</figcaption>
 </figure>
 
-**Distances are cosines.** Before searching for neighbours, the paper normalizes every feature to unit length (App. C). For unit vectors,
+**Distance here means angle.** Before looking for neighbours, the paper rescales every feature vector to length 1 (App. C). For unit vectors,
 
 $$
 \lVert a - b\rVert^2 = \lVert a\rVert^2 + \lVert b\rVert^2 - 2\langle a, b\rangle = 2 - 2\cos\theta ,
 $$
 
-so the nearest neighbour is the one with the highest cosine similarity.
+so the nearest neighbour is simply the one with the highest cosine similarity: the smallest angle.
 
-**The protocol used for the headline results (App. C).**
+**The protocol behind the headline results (App. C):**
 
-- $$\kappa = 10$$ neighbours over $$N = 1024$$ image–caption pairs from WIT.
-- Vision models: the class token of each layer. Language models: each layer, average-pooled to a single vector.
-- Feature entries above the 95th percentile are clipped, because transformers have outlier dimensions.
-- Alignment is computed for every pair of layers, and **the maximum is reported**.
+- $$\kappa = 10$$ neighbours, over $$N = 1024$$ image–caption pairs from WIT.
+- Vision models: the class token of each layer. Language models: each layer, averaged over tokens into a single vector.
+- Feature values above the 95th percentile are clipped, because transformers have a few extreme "outlier" dimensions.
+- Alignment is computed for every pair of layers, and **the highest value is reported**.
 
-Post 3 comes back to what these choices mean for the size of the number.
+Post 3 comes back to what these choices mean for the size of the score.
 
-**What $$m_{\text{NN}}$$ ignores.** The score depends only on which items are closest to each item. Any change that keeps every item's ranking of the others leaves it unchanged:
+**What $$m_{\text{NN}}$$ ignores.** The score depends only on *which* items are closest to each item, not on how far away they are. So it does not change under:
 
-- rotations, since they preserve distances ([part 0, §4](/blog/2026/prh-jepa-0-toolkit/));
-- scaling, globally and, after unit normalization, per point;
-- even nonlinear distortions, as long as they keep the rankings.
+- rotations, which preserve all distances ([part 0, §4](/blog/2026/prh-jepa-0-toolkit/));
+- rescaling, of all points together, and (after normalizing to length 1) of each point separately;
+- even nonlinear distortions, as long as each item keeps the same ranking of the others.
 
-A stretch along one axis, which is an invertible linear map in $$GL(n)$$, can reorder neighbours, so $$m_{\text{NN}}$$ is not invariant to $$GL(n)$$.
+A stretch along one axis, however, can change which points are closest. A stretch is an invertible linear map (it belongs to $$GL(n)$$), so $$m_{\text{NN}}$$ is *not* unchanged by all of $$GL(n)$$.
 
 ## 4. CKA
 
-The paper first tried the standard metric, **centered kernel alignment** (CKA, Kornblith et al. 2019). It found only a weak trend, even between models of the same modality (App. A). The definition, in the paper's form:
+The paper first tried the standard metric, **centered kernel alignment** (CKA, Kornblith et al. 2019). With CKA it found only a weak trend, even between models of the same modality (App. A). Here is the definition, in the paper's form:
 
 <div class="box def" markdown="1">
 <p class="box-title">CKA (Huh et al., App. A, eq. 12–14)</p>
-Center each kernel matrix, $$\bar K_{ij} = K_{ij} - \frac1N\sum_l K_{il}$$ (likewise $$\bar L$$). Then
+Center each kernel by subtracting its row means, $$\bar K_{ij} = K_{ij} - \frac1N\sum_l K_{il}$$ (likewise $$\bar L$$). Then
 
 $$
 \mathrm{HSIC}(K, L) = \frac{1}{(N-1)^2}\tr(\bar K\bar L), \qquad
@@ -159,9 +161,9 @@ $$
 $$
 </div>
 
-HSIC (the Hilbert–Schmidt Independence Criterion) measures how strongly the two kernels co-vary. CKA normalizes it.
+HSIC (the Hilbert–Schmidt Independence Criterion) measures how much two kernels vary together, like a covariance between two tables. CKA divides it by the "variance" of each kernel, the way a correlation divides a covariance by two standard deviations.
 
-**CKA is a cosine between matrices.** Subtracting row means is right-multiplication by the centering matrix: $$\bar K = KH$$ ([part 0, §2](/blog/2026/prh-jepa-0-toolkit/)). Using $$H^2 = H$$ and the cyclic property of the trace,
+**CKA is the cosine of the angle between two matrices.** Subtracting row means is the same as multiplying by the centering matrix: $$\bar K = KH$$ ([part 0, §2](/blog/2026/prh-jepa-0-toolkit/)). Using $$H^2 = H$$ and the cyclic property of the trace,
 
 $$
 \tr(\bar K\bar L) = \tr(KHLH) = \langle HKH,\; HLH\rangle_F .
@@ -173,9 +175,9 @@ $$
 \mathrm{CKA}(K, L) = \frac{\langle HKH, HLH\rangle_F}{\lVert HKH\rVert_F\,\lVert HLH\rVert_F} .
 $$
 
-That is the cosine of the angle between the two centered kernel matrices, each read as a vector of $$N^2$$ numbers. For Gram matrices the inner product is non-negative, so CKA lies in $$[0, 1]$$.
+Read each centered kernel as one long vector of $$N^2$$ numbers. Then CKA is the cosine of the angle between those two vectors. For Gram matrices this inner product is never negative, so CKA lies between 0 and 1.
 
-**With a linear kernel it becomes a correlation.** Let $$F$$ and $$G$$ be centered embedding matrices, so $$K = FF^\top$$ and $$L = GG^\top$$. Then
+**With a linear kernel, CKA becomes a squared correlation.** Let $$F$$ and $$G$$ be centered embedding matrices, so $$K = FF^\top$$ and $$L = GG^\top$$. Then
 
 $$
 \tr(KL) = \tr(FF^\top GG^\top) = \tr(G^\top F\,F^\top G) = \lVert F^\top G\rVert_F^2 ,
@@ -185,15 +187,15 @@ $$
 
 In one dimension, $$F = a$$ and $$G = b$$ are centered vectors, and this is $$\langle a,b\rangle^2/(\lVert a\rVert^2\lVert b\rVert^2)$$: the squared Pearson correlation $$r^2$$.
 
-**What CKA ignores.** Rotations, because $$K$$ does not change. Isotropic scaling, because it cancels in the ratio. CKA is not invariant to $$GL(n)$$.
+**What CKA ignores.** Rotations, because they don't change $$K$$. Uniform rescaling, because it cancels in the ratio. Like $$m_{\text{NN}}$$, CKA is not unchanged by all of $$GL(n)$$.
 
-**CKA counts every pair of items.** Each of the $$N^2$$ entries contributes, so the largest distances and the highest-variance directions dominate the score. In the paper's words, CKA would ask how similar "an orange and Bill Gates" are, which "may not be critical" (App. A).
+**CKA counts every pair of items.** All $$N^2$$ entries contribute, so the largest distances and the directions with the most variance dominate the score. In the paper's words, CKA cares about how similar "an orange and Bill Gates" are, which "may not be critical" (App. A).
 
-**Between CKA and nearest neighbours: CKNNA.** The paper also restricts the HSIC sum to pairs that are mutual neighbours, with $$\alpha(i,j) = 1$$ if $$j$$ is among the $$\kappa$$ nearest neighbours of $$i$$ in both spaces and 0 otherwise (eq. 16–18). With $$\kappa = N$$ this is CKA again. Smaller $$\kappa$$ makes it local, and the paper finds the alignment trend gets stronger as $$\kappa$$ decreases (Fig. 10).
+**In between: CKNNA.** The paper also defines a hybrid (eq. 16–18). It keeps only the pairs $$(i, j)$$ that are mutual neighbours, using a weight $$\alpha(i,j)$$ that is 1 if $$j$$ is among the $$\kappa$$ nearest neighbours of $$i$$ in both spaces and 0 otherwise. With $$\kappa = N$$, every pair is kept, and this is CKA again. Smaller $$\kappa$$ makes it more local, and the paper finds the alignment trend gets stronger as $$\kappa$$ shrinks (Fig. 10).
 
 ## 5. Worked example: what each metric sees
 
-Nine points in $$\R^2$$, in three clusters of three, centered at $$x = 0$$, $$3$$ and $$12$$. Call this representation $$A$$. Each of four transformations produces a second representation $$B$$, which we compare with $$A$$ using $$\kappa = 1$$. (For readability, the example skips the unit normalization: on 2D points it would map everything onto a circle.)
+Take nine points in $$\R^2$$, in three clusters of three, centered at $$x = 0$$, $$3$$ and $$12$$. Call this representation $$A$$. Apply four different transformations to get a second representation $$B$$, and compare it with $$A$$ using $$\kappa = 1$$. (To keep it readable, the example skips the length-1 normalization: with 2D points it would push everything onto a circle.)
 
 <div class="box example" markdown="1">
 <p class="box-title">Example: four transformations of the same nine points</p>
@@ -201,54 +203,48 @@ Nine points in $$\R^2$$, in three clusters of three, centered at $$x = 0$$, $$3$
 | $$B$$ is $$A$$ after ... | $$m_{\text{NN}}$$ | linear CKA | Reading |
 |---|---|---|---|
 | a 40° rotation | 1.000 | 1.000 | both ignore rotations |
-| moving the middle cluster next to the far one | 1.000 | 0.716 | $$m_{\text{NN}}$$ is blind to the global layout |
-| shuffling which vector belongs to which point inside the middle cluster | 0.778 | 0.998 | CKA is almost blind to local structure |
-| stretching the vertical axis ×10 (invertible linear) | 0.667 | 0.940 | neither ignores $$GL(2)$$ |
+| moving the middle cluster next to the far one | 1.000 | 0.716 | $$m_{\text{NN}}$$ cannot see the global layout |
+| shuffling which vector belongs to which point inside the middle cluster | 0.778 | 0.998 | CKA barely sees local structure |
+| stretching the vertical axis ×10 (an invertible linear map) | 0.667 | 0.940 | neither ignores $$GL(2)$$ |
 </div>
 
-Check the shuffle row by hand. In $$A$$, the middle-cluster points 3, 4 and 5 have nearest neighbours 4, 3 and 3. After the shuffle they have 5, 5 and 3. One of the three agrees, so the middle cluster contributes 1/3 instead of 1, and $$m_{\text{NN}} = (6 + 1)/9 = 0.778$$. CKA hardly moves, because the shuffled distances, about 0.5, are tiny next to the distances of up to 12 between clusters.
+The shuffle row can be checked by hand. In $$A$$, the middle-cluster points 3, 4 and 5 have nearest neighbours 4, 3 and 3. After the shuffle they have 5, 5 and 3. Only one of the three matches, so the middle cluster contributes 1/3 instead of 1, and $$m_{\text{NN}} = (6 + 1)/9 = 0.778$$. CKA barely moves: the shuffled distances, about 0.5, are tiny next to the distances of up to 12 between clusters, and CKA is dominated by those.
+
+The two metrics in code follow their formulas line by line:
 
 ```python
-import numpy as np
-c = np.array([[0, 0], [0.5, 0.1], [0.1, 0.7]])
-A = np.vstack([c, c + [3, 0], c + [12, 0]])
+def mnn(A, B):
+    """Mutual nearest-neighbour alignment with kappa = 1."""
+    return (nn(A) == nn(B)).mean()       # nn(X): each point's nearest neighbour
 
-def nn(X):                                    # index of each point's nearest neighbour
-    D = ((X[:, None] - X[None]) ** 2).sum(-1); np.fill_diagonal(D, np.inf)
-    return D.argmin(1)
 
-def mnn(A, B):  return (nn(A) == nn(B)).mean()  # kappa = 1
-
-def cka(A, B):                                # linear CKA = cosine of centered kernels
-    H = np.eye(len(A)) - 1 / len(A)
-    K, L = H @ A @ A.T @ H, H @ B @ B.T @ H
+def cka(A, B):
+    """Linear CKA = cosine between the two centered kernels."""
+    H = np.eye(len(A)) - 1 / len(A)      # centering matrix
+    K = H @ A @ A.T @ H
+    L = H @ B @ B.T @ H
     return (K * L).sum() / np.sqrt((K * K).sum() * (L * L).sum())
-
-t = np.deg2rad(40); R = np.array([[np.cos(t), -np.sin(t)], [np.sin(t), np.cos(t)]])
-for B in [A @ R.T,
-          np.vstack([c, c + [9, 0], c + [12, 0]]),
-          A[[0, 1, 2, 4, 5, 3, 6, 7, 8]],
-          A @ np.diag([1, 10])]:
-    print(f"mNN={mnn(A, B):.3f}  CKA={cka(A, B):.3f}")
 ```
 
-The two metrics answer different questions. $$m_{\text{NN}}$$ asks whether each item has the same neighbours. CKA asks whether the overall layout matches, and the large distances dominate that answer. The PRH chose the local question.
+The [full script](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post1_metrics.py) builds the nine points and the four transformations.
 
-## 6. The evidence, in one paragraph
+The two metrics answer different questions. $$m_{\text{NN}}$$ asks: does each item have the same neighbours? CKA asks: does the overall layout match? And CKA's answer is dominated by the largest distances. The PRH chose the local question.
 
-With this metric the paper reports three trends:
+## 6. The evidence, briefly
 
-- **Vision models converge with competence.** Among 78 vision models compared on Places-365, the models that solve more VTAB tasks are more aligned with each other (Fig. 2).
-- **Language and vision models align, and more so as they improve.** Alignment between language models and vision models on WIT grows roughly linearly with language-modelling performance, measured as 1 − bits-per-byte (Fig. 3). CLIP, trained with captions, aligns most, and less after fine-tuning on ImageNet.
-- **Alignment tracks downstream skill.** Language models that align better with DINOv2 also score higher on HellaSwag and GSM8K (Fig. 4).
+Using mutual nearest neighbours, the paper reports three trends:
 
-The paper is open about the scale of the result: the alignment in Fig. 3 "only reaches a score of 0.16", out of a maximum of 1. It leaves open whether 0.16 is strong alignment plus noise, or weak alignment with major differences left to explain (Sec. 6).
+- **Vision models converge as they get more capable.** Among 78 vision models compared on Places-365, the ones that solve more tasks of the VTAB benchmark are more aligned with each other (Fig. 2).
+- **Language and vision models align, more so as they improve.** On WIT, the alignment between language models and vision models grows roughly linearly with language-modelling performance, measured as 1 − bits-per-byte (Fig. 3). CLIP, which was trained with captions, aligns most, and less after it is fine-tuned on ImageNet.
+- **Alignment tracks downstream skill.** Language models that align better with the vision model DINOv2 also score higher on the HellaSwag and GSM8K benchmarks (Fig. 4).
+
+The paper is open about how big the effect is: the alignment in Fig. 3 "only reaches a score of 0.16", where the maximum is 1. It leaves open whether 0.16 means strong alignment plus noise, or weak alignment with major differences still unexplained (Sec. 6).
 
 ## What to carry forward
 
-- **Alignment is a statement about kernels.** It is automatically "up to rotation", and it cannot see which coordinate system a model uses.
-- **The metric decides what "same" means.** Mutual neighbours: the same local structure. CKA: the same global layout. Neither is invariant to general invertible linear maps, which will matter when post 9 shows that next-token prediction is only pinned down up to $$GL(k)$$.
-- **A score needs a reference point.** What would 0.16 be for two unrelated models, for $$N = 1024$$ and $$\kappa = 10$$? Post 3 derives it.
+- **Alignment is a statement about kernels.** It is automatically "up to rotation": it cannot see which axes a model uses.
+- **The metric decides what "same" means.** Mutual neighbours: the same local neighbourhoods. CKA: the same overall layout. Neither is unchanged by general invertible linear maps, which will matter when post 9 shows that next-token prediction is only pinned down up to $$GL(k)$$.
+- **A score needs a reference point.** What would 0.16 be for two unrelated models, with $$N = 1024$$ and $$\kappa = 10$$? Post 3 works it out.
 
 <div class="box notation" markdown="1">
 <p class="box-title">Notation in this post</p>
@@ -259,10 +255,10 @@ The paper is open about the scale of the result: the alignment in Fig. 3 "only r
 | $$(x_i, y_i)$$, $$N$$ | paired inputs (image, caption), number of pairs |
 | $$\phi_i = f(x_i)$$, $$\psi_i = g(y_i)$$ | embeddings of pair $$i$$ |
 | $$K, L$$ | kernel (Gram) matrices, $$N\times N$$ |
-| $$S(\phi_i)$$, $$\kappa$$ | index set of the $$\kappa$$ nearest neighbours of $$\phi_i$$ |
+| $$S(\phi_i)$$, $$\kappa$$ | the set of the $$\kappa$$ nearest neighbours of $$\phi_i$$ |
 | $$m_{\text{NN}}$$ | mutual nearest-neighbour alignment |
 | $$H$$, $$\bar K = KH$$ | centering matrix, centered kernel |
-| HSIC, CKA | kernel cross-covariance; its normalized version |
+| HSIC, CKA | how much two kernels vary together; its normalized version |
 | $$\alpha(i,j)$$ | 1 if $$i, j$$ are mutual neighbours, else 0 (CKNNA) |
 </div>
 

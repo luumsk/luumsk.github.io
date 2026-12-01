@@ -7,44 +7,57 @@ math: true
 
 {% include series-prh-jepa.html current=2 %}
 
-[Part 1](/blog/2026/prh-jepa-1-what-prh-claims/) defined *what* the Platonic Representation Hypothesis measures. This post is about *why* convergence would happen. The paper gives two kinds of answers. First, three informal pressures that shrink the set of good solutions. Second, one precise mechanism: a contrastive learner, trained to tell co-occurring observations from random pairs, ends up with a kernel equal to the **pointwise mutual information** (PMI) of the world. That kernel does not depend on which modality the learner reads. We derive this second answer step by step, list every assumption it needs, and check it in a four-state toy world.
+[Part 1](/blog/2026/prh-jepa-1-what-prh-claims/) showed *how* the Platonic Representation Hypothesis measures agreement between models. This post asks *why* models would agree at all. The paper gives two answers:
+
+- **An informal answer:** three pressures that leave fewer and fewer good solutions as models grow.
+- **A precise answer:** a model trained to tell "things that appear together" from "random pairs" ends up measuring similarity with one specific formula, the **pointwise mutual information** (PMI) of the world. That formula does not depend on whether the model reads images or text, so two such models must agree.
+
+We derive the precise answer step by step, list what it assumes, and check it in a small world with four kinds of weather.
 
 <!--more-->
 
 The source is Huh et al., [*The Platonic Representation Hypothesis*](https://arxiv.org/abs/2405.07987), Sections 3, 4 and 6 and Appendix F. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/).
 
+**Code:** every number in this post comes from [`post2_pmi.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post2_pmi.py) (NumPy only, runs in a few seconds).
+
 ## 1. Three pressures toward one solution
 
-The paper writes training as a constrained search (Sec. 3):
+Training a model means searching for the best function in a large set of candidates. The paper writes this search as (Sec. 3):
 
 $$
 f^\star = \arg\min_{f \in \mathcal F}\; \E_{x\sim\text{dataset}}\big[\mathcal L(f, x)\big] + \mathcal R(f).
 $$
 
-- $$\mathcal L$$ is the **training objective**.
-- $$\mathcal F$$ is the **function class**: the architecture and its size.
-- $$\mathcal R$$ is **regularization**, explicit or implicit.
+In words: among all functions $$f$$ the architecture can express, pick the one with the smallest average loss on the data, plus a penalty. The three ingredients are:
 
-Each part gets one hypothesis about why different models would end up at the same $$f^\star$$:
+- $$\mathcal L$$, the **training objective**: the loss, which says what counts as a good answer.
+- $$\mathcal F$$, the **function class**: every function the architecture can represent. A bigger model has a bigger $$\mathcal F$$.
+- $$\mathcal R$$, **regularization**: a preference for some solutions over others. It can be explicit (weight decay) or implicit (what gradient descent tends to find).
+
+The paper attaches one hypothesis to each ingredient:
 
 <div class="box def" markdown="1">
 <p class="box-title">Three hypotheses (Huh et al., Sec. 3)</p>
-- **Multitask scaling** (the objective and the data): there are fewer representations competent for $$N$$ tasks than for $$M < N$$ tasks. Each new task or data point is another constraint, so the set of solutions shrinks. As data grows, minimizing the empirical risk $$\E_{x\sim\text{dataset}}$$ also minimizes the population risk $$\E_{x\sim\text{reality}}$$.
-- **Capacity** (the function class): if an optimal representation exists, larger hypothesis spaces are more likely to contain it, so bigger models are more likely to converge to the same solution.
-- **Simplicity bias** (regularization): deep networks prefer simple fits, and the bigger the network, the stronger the preference, so large models converge to a smaller solution space.
+- **Multitask scaling** (objective and data). Each task, and each data point, rules out some candidate functions. A function that solves $$N$$ tasks also solves any $$M < N$$ of them, so fewer functions survive as tasks are added. With enough data, doing well on the training set (the *empirical risk*, $$\E_{x\sim\text{dataset}}$$) also means doing well on the real world (the *population risk*, $$\E_{x\sim\text{reality}}$$).
+- **Capacity** (function class). If one best representation exists, a larger model is more likely to be able to express it. So bigger models are more likely to find the same solution.
+- **Simplicity bias** (regularization). Deep networks prefer simple solutions, and bigger networks prefer them even more. So among the many functions that fit the data, large models tend to land on the same simple one.
 </div>
 
-These are hypotheses, not theorems. They explain why the set of solutions might shrink, but they don't say what the remaining solution *is*. Section 4 of the paper gives one concrete candidate, "one concrete candidate for the form of the platonic representation; other candidates could be arrived at from other modeling assumptions". The rest of this post derives it.
+These are hypotheses, not theorems. They explain why the set of good solutions might shrink, but not what the last remaining solution looks like. Section 4 of the paper offers one concrete answer, which it calls "one concrete candidate for the form of the platonic representation; other candidates could be arrived at from other modeling assumptions". The rest of this post works through it.
 
 ## 2. An idealized world
 
+To get a precise answer, the paper simplifies the world a lot.
+
 <div class="box def" markdown="1">
 <p class="box-title">The idealized world (Huh et al., Sec. 4.1)</p>
-- The world is a sequence of $$T$$ discrete events $$z_1, \dots, z_T$$, drawn from an unknown distribution.
-- Each modality observes every event through a **bijective, deterministic** function: an image $$x_t = \mathrm{obs}_X(z_t)$$, a caption $$y_t = \mathrm{obs}_Y(z_t)$$.
+- The world is a sequence of $$T$$ discrete **events** $$z_1, \dots, z_T$$, one per time step, drawn from some unknown distribution.
+- Each modality sees each event through a **bijective, deterministic** observation function: an image $$x_t = \mathrm{obs}_X(z_t)$$, a caption $$y_t = \mathrm{obs}_Y(z_t)$$.
 </div>
 
-**Bijective** means no information is lost or added: different events give different observations, and every observation comes from exactly one event. This is the assumption that does the heavy lifting below. The paper's footnote offers a looser reading: an "event" can be any variable that indexes observations, and the joint distribution of those indices is itself "the platonic reality".
+**Deterministic** means the same event always gives the same observation. **Bijective** means the mapping is one-to-one in both directions: two different events never look the same, and every observation belongs to exactly one event. So an observation is just the event under another name. Nothing is lost and nothing is added. This assumption carries most of the argument below.
+
+A footnote in the paper offers a looser reading: an "event" can be anything that indexes observations, and the joint distribution of these indices is itself "the platonic reality".
 
 <figure>
 <svg viewBox="0 0 660 200" role="img" aria-label="Three rows over eight time steps. Top row: world events sun, sun, cloud, rain, rain, storm, rain, cloud. Middle row: one image per event. Bottom row: one word per event. A highlighted window around time step 4 covers steps 3 to 5; the observations inside the window form co-occurring pairs with the observation at step 4." style="width:100%;height:auto;color:var(--text);font:12px system-ui,sans-serif">
@@ -63,18 +76,20 @@ These are hypotheses, not theorems. They explain why the set of solutions might 
     <text x="332" y="186" font-size="11">window |t − t′| ≤ 1 around t = 4</text>
   </g>
 </svg>
-<figcaption>One world, two bijective views of it. Observations inside a time window co-occur. Because each view is a relabelling of the events, the co-occurrence statistics of images, of words and of events are the same table.</figcaption>
+<figcaption>One world, seen two ways. Observations inside the same time window "co-occur". Because each view is just the events under another name, images, words and events all have the same co-occurrence statistics.</figcaption>
 </figure>
 
 ## 3. Co-occurrence and pointwise mutual information
 
-Two observations **co-occur** if they appear within $$T_{\text{window}}$$ steps of each other. The co-occurrence distribution is
+**Co-occurrence.** Two observations **co-occur** if they appear within $$T_{\text{window}}$$ time steps of each other. Counting how often each pair co-occurs, and normalizing the counts into probabilities, gives the co-occurrence distribution:
 
 $$
 P_{\text{coor}}(x_a, x_b) \;\propto \sum_{(t, t')\,:\,\lvert t - t'\rvert \le T_{\text{window}}} \Pr(X_t = x_a,\; X_{t'} = x_b).
 $$
 
-It is symmetric, because every pair $$(t, t')$$ in the sum comes with $$(t', t)$$. Its marginal is $$P(x) = \sum_{x'} P_{\text{coor}}(x, x')$$ (App. F.1). Comparing the joint with the product of the marginals gives the PMI kernel:
+The symbol $$\propto$$ means "proportional to": we normalize afterwards so the probabilities sum to 1. The distribution is **symmetric** ($$P_{\text{coor}}(a, b) = P_{\text{coor}}(b, a)$$), because whenever $$(t, t')$$ is in the sum, so is $$(t', t)$$. Its **marginal** $$P(x) = \sum_{x'} P_{\text{coor}}(x, x')$$ is how often $$x$$ appears at all (App. F.1).
+
+**PMI.** The question that matters is not "how often do $$a$$ and $$b$$ appear together?", but "how much *more* often than if they were unrelated?". If $$a$$ and $$b$$ were independent, they would appear together with probability $$P(a)P(b)$$. Comparing the real joint probability with that baseline gives:
 
 <div class="box def" markdown="1">
 <p class="box-title">The PMI kernel</p>
@@ -83,30 +98,38 @@ $$
 K_{\text{PMI}}(x_a, x_b) = \log\frac{P_{\text{coor}}(x_a, x_b)}{P(x_a)\,P(x_b)} = \log\frac{P_{\text{coor}}(x_a \mid x_b)}{P(x_a)} .
 $$
 
-It is positive when the two co-occur more often than chance, zero when they are independent, and negative when they co-occur less often than chance. The second form, used in eq. 4 of the paper, follows from $$P_{\text{coor}}(x_a \mid x_b) = P_{\text{coor}}(x_a, x_b)/P(x_b)$$.
+- **Positive:** $$a$$ and $$b$$ appear together more often than chance (sun and cloud).
+- **Zero:** they are independent; seeing one tells you nothing about the other.
+- **Negative:** they appear together less often than chance (sun and storm).
+
+The second form, used in eq. 4 of the paper, follows from $$P_{\text{coor}}(x_a \mid x_b) = P_{\text{coor}}(x_a, x_b)/P(x_b)$$. It reads: how much does seeing $$x_b$$ raise the probability of $$x_a$$?
 </div>
 
 ## 4. A contrastive learner recovers PMI
 
-Train a model to classify pairs:
+**The learner.** A **contrastive learner** is trained on a simple game: here are two observations, did they really appear together, or were they paired at random?
 
-- **positive pairs** $$(x, x^+)$$, sampled from $$P_{\text{coor}}$$ (two observations close in time);
-- **negative pairs** $$(x, x^-)$$, two independent samples from the marginal $$P$$.
+- **Positive pairs** $$(x, x^+)$$ really co-occurred: they are drawn from $$P_{\text{coor}}$$.
+- **Negative pairs** $$(x, x^-)$$ are two independent draws from $$P$$, so any match is by chance.
 
-The model scores a pair with $$g(x_a, x_b) \in \R$$; in the PRH, $$g$$ is the kernel $$\langle f(x_a), f(x_b)\rangle$$. With $$p_{\text{pos}}$$ the fraction of positive pairs and $$\sigma(u) = 1/(1+e^{-u})$$, the **binary NCE loss** is (App. F.1, eq. 20):
+The model gives each pair a score $$g(x_a, x_b) \in \R$$: high means "probably positive". In the PRH the score is the kernel, $$g(x_a, x_b) = \langle f(x_a), f(x_b)\rangle$$, so the score *is* the model's similarity.
+
+**The loss.** Let $$p_{\text{pos}}$$ be the fraction of pairs that are positive, and $$\sigma(u) = 1/(1+e^{-u})$$ the **sigmoid**, which turns a score into a probability between 0 and 1. The **binary NCE loss** (noise-contrastive estimation, App. F.1, eq. 20) is the usual cross-entropy for this yes/no game:
 
 $$
 \mathcal L(g) = p_{\text{pos}}\;\E_{(x, x^+)\sim P_{\text{coor}}}\big[-\log\sigma(g(x, x^+))\big] + (1 - p_{\text{pos}})\;\E_{x, x^- \sim P}\big[-\log\sigma(-g(x, x^-))\big].
 $$
 
-**Step 1: write the loss pair by pair.** Collect the probability that pair $$(a, b)$$ appears as a positive or as a negative:
+The first term punishes low scores on real pairs, and the second punishes high scores on random pairs. Now we find the best possible score.
+
+**Step 1: split the loss into one term per pair.** For a pair of values $$(a, b)$$, let $$A_{ab}$$ be the probability that it is drawn as a positive pair, and $$B_{ab}$$ the probability that it is drawn as a negative pair:
 
 $$
 \mathcal L(g) = \sum_{a, b}\Big[\,A_{ab}\,\big(-\log\sigma(g_{ab})\big) + B_{ab}\,\big(-\log\sigma(-g_{ab})\big)\Big],
 \qquad A_{ab} = p_{\text{pos}}\,P_{\text{coor}}(a,b),\quad B_{ab} = (1 - p_{\text{pos}})\,P(a)P(b).
 $$
 
-If $$g$$ can take any value on each pair, every term can be minimized on its own.
+Assume for now that the score of each pair can be chosen freely. Then each term can be minimized separately.
 
 **Step 2: minimize one term.** Using $$\frac{d}{du}\big[-\log\sigma(u)\big] = -(1 - \sigma(u))$$ and $$\frac{d}{du}\big[-\log\sigma(-u)\big] = \sigma(u)$$, the derivative with respect to $$g_{ab}$$ is
 
@@ -114,66 +137,68 @@ $$
 -A_{ab}\,(1 - \sigma(g_{ab})) + B_{ab}\,\sigma(g_{ab}) = (A_{ab} + B_{ab})\,\sigma(g_{ab}) - A_{ab} .
 $$
 
-It is zero when $$\sigma(g_{ab}) = A_{ab}/(A_{ab} + B_{ab})$$. The second derivative, $$(A_{ab} + B_{ab})\,\sigma(1-\sigma)$$, is positive, so this is the unique minimum. Inverting the sigmoid, $$\sigma(u) = q \iff u = \log\frac{q}{1-q}$$, gives
+It is zero when $$\sigma(g_{ab}) = A_{ab}/(A_{ab} + B_{ab})$$. The second derivative, $$(A_{ab} + B_{ab})\,\sigma(1-\sigma)$$, is positive, so this point is the one and only minimum. Undoing the sigmoid, $$\sigma(u) = q \iff u = \log\frac{q}{1-q}$$, gives
 
 $$
 g^\star(a, b) = \log\frac{A_{ab}}{B_{ab}}
 = \underbrace{\log\frac{P_{\text{coor}}(a, b)}{P(a)P(b)}}_{K_{\text{PMI}}(a,b)} + \underbrace{\log\frac{p_{\text{pos}}}{1 - p_{\text{pos}}}}_{c} .
 $$
 
-**Step 3: read it.** $$A_{ab}/(A_{ab}+B_{ab})$$ is the posterior probability that the pair $$(a, b)$$ is positive, so $$g^\star$$ is the log-odds of "positive", as the paper writes in eq. 3. Up to the constant $$c$$, those log-odds are the PMI.
+**Step 3: interpret it.** $$A_{ab}/(A_{ab}+B_{ab})$$ is the probability that the pair $$(a, b)$$ is a real one. So the best score $$g^\star$$ is the **log-odds** that the pair is real ($$\log\frac{q}{1-q}$$ for a probability $$q$$), which is how the paper writes it in eq. 3. And those log-odds are the PMI, plus a constant $$c$$ that depends only on how many positives we show.
 
 <div class="box result" markdown="1">
 <p class="box-title">Result (Huh et al., eq. 3–5 and App. F.1)</p>
-The Bayes-optimal score of a binary NCE learner is $$g^\star = K_{\text{PMI}} + c$$, with $$c = \log\frac{p_{\text{pos}}}{1 - p_{\text{pos}}}$$.
+The best possible score of a binary NCE learner is $$g^\star = K_{\text{PMI}} + c$$, with $$c = \log\frac{p_{\text{pos}}}{1 - p_{\text{pos}}}$$. In plain words: a learner that only learns to spot real pairs ends up measuring similarity as PMI.
 </div>
 
-**The InfoNCE version.** SimCLR-style learners use InfoNCE instead: one anchor $$x$$, one positive and $$K$$ negatives, and a softmax over the scores $$e^{g(x, \cdot)/\tau}$$ of the $$K + 1$$ candidates (eq. 26). The loss is a cross-entropy, so it is minimized when the softmax equals the true posterior probability that candidate $$i$$ is the positive. By Bayes' rule that posterior is
+**The InfoNCE version.** SimCLR-style learners play a slightly different game, called InfoNCE (eq. 26). They are shown one anchor $$x$$ and $$K + 1$$ candidates: one real partner and $$K$$ random ones. They must pick the real partner, using a softmax over the scores $$e^{g(x, \cdot)/\tau}$$, where $$\tau$$ is a temperature. The loss is a cross-entropy, so it is smallest when the softmax equals the true probability that candidate $$i$$ is the real partner. Bayes' rule gives that probability:
 
 $$
-\Pr(i \text{ is positive}) \;\propto\; P_{\text{coor}}(x_i \mid x)\prod_{j \ne i} P(x_j) \;\propto\; \frac{P_{\text{coor}}(x_i \mid x)}{P(x_i)},
+\Pr(i \text{ is the partner}) \;\propto\; P_{\text{coor}}(x_i \mid x)\prod_{j \ne i} P(x_j) \;\propto\; \frac{P_{\text{coor}}(x_i \mid x)}{P(x_i)}.
 $$
 
-since the product over all $$j$$ is the same for every $$i$$. With $$\tau = 1$$, matching the softmax to it gives $$e^{g(x, x_i)} \propto P_{\text{coor}}(x_i\mid x)/P(x_i)$$, where the proportionality constant may depend on the anchor $$x$$. Taking logs:
+The second step divides by the product of all $$P(x_j)$$, which is the same for every $$i$$. With $$\tau = 1$$, matching the softmax to this gives $$e^{g(x, x_i)} \propto P_{\text{coor}}(x_i\mid x)/P(x_i)$$. Here the proportionality constant may depend on the anchor $$x$$. Taking logs:
 
 $$
 g^\star(x_a, x_b) = K_{\text{PMI}}(x_a, x_b) + c_X(x_a) \qquad \text{(eq. 29–30)} .
 $$
 
-For $$\tau \ne 1$$ the result is PMI up to an offset and a scale.
+For $$\tau \ne 1$$ the result is PMI up to an offset and a scale factor.
 
-**Why the offset is a constant.** In the PRH, $$g$$ is a kernel, $$g(x_a, x_b) = \langle f(x_a), f(x_b)\rangle$$, which is symmetric. $$K_{\text{PMI}}$$ is symmetric too. So for every pair,
+**Why the offset is a single constant.** The InfoNCE result allows a different offset $$c_X(x_a)$$ for every input. But in the PRH the score is a kernel, $$g(x_a, x_b) = \langle f(x_a), f(x_b)\rangle$$, and a kernel is symmetric: swapping the two inputs changes nothing. $$K_{\text{PMI}}$$ is symmetric too. So for every pair,
 
 $$
-c_X(x_a) = g(x_a, x_b) - K_{\text{PMI}}(x_a, x_b) = g(x_b, x_a) - K_{\text{PMI}}(x_b, x_a) = c_X(x_b),
+c_X(x_a) = g(x_a, x_b) - K_{\text{PMI}}(x_a, x_b) = g(x_b, x_a) - K_{\text{PMI}}(x_b, x_a) = c_X(x_b).
 $$
 
-and the offset is the same for every input: $$c_X(x_a) = c_X$$ (the argument right after eq. 5).
+Every input has the same offset, so $$c_X(x_a) = c_X$$ is one number (the argument right after eq. 5).
 
 ## 5. Can a dot product equal PMI?
 
-So far $$g$$ could be any function of the pair. The PRH learner is restricted to $$g = \langle f(x_a), f(x_b)\rangle$$, a Gram matrix, and Gram matrices are positive semidefinite (PSD). Conversely, every PSD matrix is a Gram matrix: if $$M = U\Lambda U^\top$$ with $$\Lambda \ge 0$$, the rows of $$F = U\Lambda^{1/2}$$ satisfy $$FF^\top = M$$. So:
+Up to now the score of each pair could be anything. But in the PRH the score must be a dot product of embeddings, $$g = \langle f(x_a), f(x_b)\rangle$$, and that is a real restriction.
+
+A matrix of dot products (a Gram matrix) is always **positive semidefinite** (PSD): it has no negative eigenvalues. The reverse is also true: every PSD matrix is a matrix of dot products. If $$M = U\Lambda U^\top$$ with all eigenvalues $$\Lambda \ge 0$$, the rows of $$F = U\Lambda^{1/2}$$ are embeddings with $$FF^\top = M$$. So:
 
 $$
 \text{there is an } f \text{ with } \langle f(x_a), f(x_b)\rangle = K_{\text{PMI}}(x_a, x_b) + c \iff K_{\text{PMI}} + c\,\mathbf 1\mathbf 1^\top \text{ is PSD}.
 $$
 
-The paper (App. F.2, Prop. F.1) gives a sufficient condition. Suppose:
+The paper gives a sufficient condition (App. F.2, Prop. F.1):
 
-- the off-diagonal entries of $$K_{\text{PMI}}$$ are all non-positive and lie in a narrow band $$[\log\rho_{\min},\; \log\rho_{\min} + \delta]$$;
-- the diagonal is large enough: $$P_{\text{coor}}(z_i \mid z_i)/P_{\text{coor}}(z_i) \ge e^{N\delta}\rho_{\min}$$ for every state $$i$$.
+- the off-diagonal PMI values (different events) are all zero or negative, and lie in a narrow band $$[\log\rho_{\min},\; \log\rho_{\min} + \delta]$$;
+- the diagonal values (each event with itself) are large enough: $$P_{\text{coor}}(z_i \mid z_i)/P_{\text{coor}}(z_i) \ge e^{N\delta}\rho_{\min}$$ for every event $$i$$.
 
-Then a constant $$C$$ exists that makes $$K_{\text{PMI}} + C$$ **diagonally dominant**, and therefore PSD. In words: every event co-occurs with itself much more than with others, and the other events are roughly interchangeable. The paper calls the condition "somewhat strict", and notes that exact representation is not necessary for convergence (Remark F.2).
+Under these conditions, adding a suitable constant $$C$$ makes the matrix **diagonally dominant**: each diagonal entry is larger than the sum of the absolute values of the other entries in its row. Such a matrix is PSD. In plain words: every event co-occurs with itself much more than with any other, and the other events are all roughly equally unrelated. The paper calls this condition "somewhat strict", and notes that exact equality is not needed for models to converge (Remark F.2).
 
 ## 6. From observations back to the world
 
-A bijection only relabels events, and relabelling does not change probabilities:
+Since a bijection only renames events, it does not change any probability:
 
 $$
 P_{\text{coor}}(x_a, x_b) = P_{\text{coor}}(z_a, z_b), \qquad K_{\text{PMI}}(x_a, x_b) = K_{\text{PMI}}(z_a, z_b).
 $$
 
-The same holds for every other bijective modality $$Y$$. Combining with section 4 (eq. 7–8):
+The same is true for every other bijective modality $$Y$$. Combining this with section 4 (eq. 7–8):
 
 <div class="box result" markdown="1">
 <p class="box-title">The PRH convergence argument (Huh et al., Sec. 4.2)</p>
@@ -182,23 +207,23 @@ $$
 K_{\text{PMI}}(z_a, z_b) = \langle f_X(x_a), f_X(x_b)\rangle - c_X = \langle f_Y(y_a), f_Y(y_b)\rangle - c_Y .
 $$
 
-Optimal contrastive learners of any bijective modality have the same kernel, the PMI of the world's events, up to a constant. In the paper's words: "find an embedding in which similarity equals PMI".
+In plain words: a perfect contrastive learner on images and a perfect contrastive learner on text both measure similarity as the PMI of the world's events, up to a constant. The paper's summary: "find an embedding in which similarity equals PMI".
 </div>
 
-Two consequences connect back to the earlier posts:
+Two consequences tie back to the earlier posts:
 
-- **The alignment is perfect.** Centering removes constants: $$H(K + c\,\mathbf 1\mathbf 1^\top)H = HKH$$, because $$H\mathbf 1 = 0$$. So the CKA of [part 1](/blog/2026/prh-jepa-1-what-prh-claims/) between the two kernels is exactly 1. Squared distances, $$K_{aa} + K_{bb} - 2K_{ab}$$, are unchanged by the constant too, so mutual nearest neighbours agree.
-- **The embeddings agree up to a rotation.** If two embedding matrices of the same width have the same Gram matrix, $$F_XF_X^\top = F_YF_Y^\top$$, then $$F_Y = F_XQ$$ for some $$Q \in O(k)$$. This is the "up to rotation" from [part 0, §4](/blog/2026/prh-jepa-0-toolkit/), and it is the form the theorem of post 8 will take.
+- **The alignment is perfect.** Centering removes constants: $$H(K + c\,\mathbf 1\mathbf 1^\top)H = HKH$$, because $$H\mathbf 1 = 0$$. So the CKA from [part 1](/blog/2026/prh-jepa-1-what-prh-claims/) between the two kernels is exactly 1. Squared distances, $$K_{aa} + K_{bb} - 2K_{ab}$$, don't change either (the constant cancels), so the nearest neighbours agree too.
+- **The embeddings agree up to a rotation.** If two embedding matrices of the same width have the same Gram matrix, $$F_XF_X^\top = F_YF_Y^\top$$, then $$F_Y = F_XQ$$ for some rotation $$Q \in O(k)$$. The two models arrange the points identically and only point the axes in different directions. This is the "up to rotation" of [part 0, §4](/blog/2026/prh-jepa-0-toolkit/), and it is exactly what the theorem of post 8 will state.
 
 ## 7. Worked example: four kinds of weather
 
-Weather follows a Markov chain over four states, sun, cloud, rain and storm. Observations co-occur if they are at most one day apart ($$T_{\text{window}} = 1$$), so
+The weather each day is sun, cloud, rain or storm, and tomorrow's weather depends only on today's: a **Markov chain** with transition matrix $$M$$ ($$M_{ab}$$ is the probability of going from $$a$$ to $$b$$). Over a long time each weather type occurs with a fixed frequency $$s$$, the **stationary distribution**. Two observations co-occur if they are at most one day apart ($$T_{\text{window}} = 1$$), so
 
 $$
-P_{\text{coor}} \propto \diag(s) + \diag(s)M + \big(\diag(s)M\big)^\top ,
+P_{\text{coor}} \propto \diag(s) + \diag(s)M + \big(\diag(s)M\big)^\top .
 $$
 
-where $$M$$ is the transition matrix and $$s$$ its stationary distribution. The three terms come from the pairs at offsets $$t' = t$$, $$t' = t+1$$ and $$t' = t-1$$. With the transition matrix in the code below, $$s = (0.35,\, 0.29,\, 0.26,\, 0.10)$$ and
+The three terms count the pairs at offsets $$t' = t$$ (same day), $$t' = t+1$$ (next day) and $$t' = t-1$$ (previous day). With the transition matrix in the code below, $$s = (0.35,\, 0.29,\, 0.26,\, 0.10)$$ and
 
 $$
 K_{\text{PMI}} = \begin{pmatrix}
@@ -210,72 +235,58 @@ K_{\text{PMI}} = \begin{pmatrix}
 \quad(\text{sun, cloud, rain, storm}).
 $$
 
-Relative to chance, sun and storm are the rarest neighbours, so their PMI is the most negative. Rain and storm are neighbours about as often as chance predicts, so theirs is about 0.
+Compared with chance, sun and storm are the rarest neighbours, so their PMI is the most negative. Rain and storm are neighbours about as often as chance predicts, so their PMI is about 0.
 
-**The constant decides whether PMI is representable.** The eigenvalues of $$K_{\text{PMI}} + c$$ are $$(-2.16,\, 0.87,\, 1.62,\, 3.97)$$ at $$c = 0$$, and all positive at $$c = 1$$. Binary NCE sets $$c = \log\frac{p_{\text{pos}}}{1-p_{\text{pos}}}$$, so with $$p_{\text{pos}} = 0.75$$ we get $$c = \log 3 \approx 1.10$$, which is enough.
+**The constant decides whether a dot product can match PMI.** The eigenvalues of $$K_{\text{PMI}} + c$$ are $$(-2.16,\, 0.87,\, 1.61,\, 3.97)$$ at $$c = 0$$. One is negative, so PMI alone is not a matrix of dot products. At $$c = 1$$ all four are positive. Binary NCE sets $$c = \log\frac{p_{\text{pos}}}{1-p_{\text{pos}}}$$, so with $$p_{\text{pos}} = 0.75$$ we get $$c = \log 3 \approx 1.10$$, which is enough.
 
 **Two learners, two modalities.** We train two binary-NCE learners by gradient descent on the exact loss, with embedding dimension $$k = 4$$:
 
-- the "image" learner sees the states in their original order;
-- the "word" learner sees them in a different order, a different bijection;
+- the "image" learner sees the four weather types in their original order;
+- the "word" learner sees them in a different order, which plays the role of a different bijection;
 - each starts from its own random initialization.
 
 <div class="box example" markdown="1">
 <p class="box-title">Result</p>
-Both learned kernels equal $$K_{\text{PMI}} + \log 3$$ to two decimals. Their embedding coordinates differ by up to 2.5, but after the best Procrustes rotation the difference is below $$10^{-15}$$.
+Both learned kernels equal $$K_{\text{PMI}} + \log 3$$ to two decimals. The raw embedding coordinates of the two learners differ by up to 2.5, but after the best rotation (Procrustes) they differ by less than $$10^{-15}$$: they are the same embedding, rotated.
 
 Two variations show where the argument bends:
 
-- With $$p_{\text{pos}} = 0.5$$ ($$c = 0$$, so the target is not PSD), the learned kernels miss $$K_{\text{PMI}}$$ by up to 1.36. Yet the two learners still agree exactly with each other: they solve the same problem written in different coordinates.
-- With $$k = 1$$, ten random initializations end in **three different** local minima (losses 0.546, 0.562 and 0.573), and two learners can disagree. With $$k = 2$$ or $$k = 4$$, all ten runs reach the same loss.
+- **$$p_{\text{pos}} = 0.5$$**, so $$c = 0$$ and the target is not PSD. Now the learned kernels miss $$K_{\text{PMI}}$$ by up to 1.36. Yet the two learners still agree exactly with each other, because they solve the same problem under different names.
+- **$$k = 1$$**, too little room. Ten random starts end in **three different** solutions (final losses 0.546, 0.562 and 0.573), so two learners can disagree. With $$k = 2$$ or $$k = 4$$, all ten runs reach the same loss.
 </div>
 
+The heart of the training code is three lines inside the loop:
+
 ```python
-import numpy as np
-M = np.array([[.70,.20,.08,.02], [.25,.45,.25,.05], [.10,.30,.45,.15], [.05,.15,.40,.40]])
-w, v = np.linalg.eig(M.T); s = np.real(v[:, w.real.argmax()]); s /= s.sum()
-J = np.diag(s) + np.diag(s) @ M + (np.diag(s) @ M).T
-Pc = J / J.sum(); P = Pc.sum(1)                    # co-occurrence and its marginal
-K_pmi = np.log(Pc / np.outer(P, P))
-
-def train(perm, seed, p_pos=0.75, k=4, steps=20000, lr=2.0):
-    A = p_pos * Pc[np.ix_(perm, perm)]            # this learner sees relabelled inputs
-    B = (1 - p_pos) * np.outer(P[perm], P[perm])
-    F = np.random.default_rng(seed).normal(0, .1, (4, k))
-    for _ in range(steps):
-        sig = 1 / (1 + np.exp(-F @ F.T))
-        F -= lr * 2 * ((A + B) * sig - A) @ F     # gradient of the binary NCE loss
-    return F[np.argsort(perm)]                     # rows back in world order
-
-F_img, F_txt = train([0, 1, 2, 3], seed=1), train([2, 0, 3, 1], seed=2)
-print(np.round(F_img @ F_img.T - (K_pmi + np.log(3)), 3))     # ~0
-U, _, Vt = np.linalg.svd(F_txt.T @ F_img)                     # Procrustes
-print(np.abs(F_img - F_txt @ (U @ Vt)).max())                 # ~1e-15
+for _ in range(steps):
+    sig = 1 / (1 + np.exp(-F @ F.T))   # sigma(g) for every pair, g = F F^T
+    G = (A + B) * sig - A              # dL/dg for every pair (section 4, step 2)
+    F = F - lr * 2 * G @ F             # chain rule: dL/dF = 2 G F
 ```
 
-The gradient line follows from section 4: $$\partial\mathcal L/\partial g_{ab} = (A_{ab}+B_{ab})\sigma(g_{ab}) - A_{ab}$$, and with $$g = FF^\top$$ the chain rule gives $$\partial\mathcal L/\partial F = 2\,G F$$, where $$G$$ is that symmetric matrix of derivatives.
+`F` holds one embedding per weather type, and `A` and `B` are the matrices $$A_{ab}$$ and $$B_{ab}$$ from section 4. The second line is the derivative we computed by hand, $$(A_{ab}+B_{ab})\sigma(g_{ab}) - A_{ab}$$. Since $$g = FF^\top$$, the chain rule turns it into the gradient for the embeddings, $$2\,GF$$. The [full script](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post2_pmi.py) builds the world, trains both learners, and runs the two variations.
 
-The $$k = 1$$ run is a toy version of the **Capacity Hypothesis** from section 1. With too little capacity, the loss landscape has several minima, and "the same objective" no longer means "the same solution".
+The $$k = 1$$ run is a tiny version of the **Capacity Hypothesis** from section 1. With too little room, the loss has several valleys, and "the same objective" no longer means "the same solution".
 
 ## 8. What the argument assumes
 
-Each assumption below is one the paper states or that the derivation needs. The ones marked *(paper)* are discussed in the paper's Sec. 6 or App. F.
+Each assumption below is either stated in the paper (marked *paper*, from Sec. 6 or App. F) or needed by the derivation above.
 
-- **Bijective observations** *(paper)*. The argument "only strictly holds for bijective projections of $$Z$$". Lossy or stochastic observations break it: no caption fully determines a photograph. The paper's proposed refinement: models converge when inputs carry enough information and models have enough capacity; otherwise alignment is capped by the mutual information between the inputs. Fig. 9 supports this: denser captions align better with vision.
-- **Shared co-occurrence.** Both modalities must see the *same* $$P_{\text{coor}}$$ over events, with the same window and the same events. Two modalities that define "together" differently have different PMI kernels. This is exactly the "shared positive pairs" assumption that the JEPA theorem of post 8 makes explicit, and that post 9 relaxes.
-- **Optimal learners.** The derivation uses the Bayes-optimal $$g$$. That needs enough data, and an optimizer that finds the global minimum. The $$k = 1$$ example shows the second can fail.
-- **A contrastive objective.** The derivation covers binary NCE and InfoNCE. For other learners, such as masked or autoregressive ones, the paper relies on empirical evidence (Sec. 6). Post 9 shows that next-token prediction behaves quite differently.
-- **Representability** *(paper)*. Exact equality needs $$K_{\text{PMI}} + c$$ to be PSD (Prop. F.1). Otherwise, as the $$p_{\text{pos}} = 0.5$$ example shows, learners may still agree with each other but not with PMI.
+- **Bijective observations** *(paper)*. The argument "only strictly holds for bijective projections of $$Z$$". Real observations lose information (no caption fully describes a photo) or are random (two photos of the same scene differ). The paper suggests a weaker version: models converge when their inputs carry enough information and the models are big enough. Otherwise, alignment is capped by the information the two inputs share. Fig. 9 supports this: longer, more detailed captions align better with vision.
+- **Shared co-occurrence.** Both modalities must use the *same* notion of "appearing together": the same events and the same window. Two modalities that pair things differently have different PMI kernels. This is the "shared positive pairs" assumption that the JEPA theorem of post 8 states openly, and that post 9 relaxes.
+- **Perfect learners.** The derivation uses the best possible $$g$$. That requires enough data, and an optimizer that reaches the global minimum. The $$k = 1$$ example shows the second can fail.
+- **A contrastive objective.** The derivation covers binary NCE and InfoNCE only. For other learners, such as masked models or next-token predictors, the paper relies on experiments (Sec. 6). Post 9 shows that next-token prediction behaves quite differently.
+- **Representability** *(paper)*. Exact equality needs $$K_{\text{PMI}} + c$$ to be PSD (Prop. F.1). Otherwise, as the $$p_{\text{pos}} = 0.5$$ example shows, learners may still agree with each other without matching PMI.
 
-The paper's other limitations are less mathematical: not every modality shows convergence yet (robotics); the community's own preferences may push models to look alike; and special-purpose systems may not need a model of reality at all.
+The paper's other limitations are less mathematical. Some modalities, such as robotics, show no convergence yet. Researchers' shared habits may make models look alike for social rather than scientific reasons. And special-purpose systems may not need a model of reality at all.
 
-**A real-data check.** The paper's color study (Fig. 8, App. D) builds the PMI of pixel colors that appear within 4 pixels of each other in CIFAR-10. It embeds that PMI in 3D with multidimensional scaling, and compares the result with the CIELAB perceptual color space and with color-word embeddings from two language models (SimCSE and RoBERTa). All four layouts look roughly the same.
+**A real-data check.** The paper's color study (Fig. 8, App. D) computes the PMI of pixel colors that appear within 4 pixels of each other in CIFAR-10 images. It turns that PMI into a 3D map of colors with multidimensional scaling, a method that places points so their distances match a given table. The map is then compared with the CIELAB color space, which is designed to match human color perception, and with color-word embeddings from two language models (SimCSE and RoBERTa). All four look roughly the same.
 
 ## What to carry forward
 
-- **The PRH's candidate for "the" representation is a kernel:** the PMI of co-occurring events, which is the same for every bijective modality.
-- **Agreement and correctness are different things.** Two learners solving the same problem in different coordinates agree with each other, up to rotation, even when neither recovers PMI exactly. This is the core idea of the JEPA proof in post 8.
-- **The hidden assumption is shared positive pairs.** Everything works because both modalities define "co-occur" over the same events. The JEPA work replaces "co-occurrence" with "positive pairs" and asks what happens when the modalities' positive pairs differ.
+- **The PRH's candidate for "the" representation is a similarity measure:** the PMI of events that appear together. It is the same for every bijective modality.
+- **Agreeing and being right are different.** Two learners solving the same problem under different names agree with each other, up to rotation, even when neither one matches PMI exactly. This is the key idea of the JEPA proof in post 8.
+- **The hidden assumption is shared positive pairs.** Everything works because both modalities agree on which events "go together". The JEPA work replaces "co-occurrence" with "positive pairs", and asks what happens when the modalities' positive pairs differ.
 
 <div class="box notation" markdown="1">
 <p class="box-title">Notation in this post</p>
@@ -295,4 +306,4 @@ The paper's other limitations are less mathematical: not every modality shows co
 | $$M$$, $$s$$ | transition matrix and stationary distribution (example) |
 </div>
 
-Next: how big is an alignment of 0.16 really? Post 3 derives the chance level of mutual nearest neighbours, and how scores move with $$N$$, $$\kappa$$ and width.
+Next: how big is an alignment of 0.16 really? Post 3 derives the chance level of mutual nearest neighbours, and shows how scores move with $$N$$, $$\kappa$$ and network width.

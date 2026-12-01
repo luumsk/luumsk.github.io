@@ -1,0 +1,43 @@
+/* Syntax highlighting for Rouge (Jekyll's default highlighter), in the site palette.
+   Every colour has >= 4.5:1 contrast on the code background (--surface), light and dark. */
+:root {
+  --code-keyword: #9e1779;
+  --code-string: #0b7a45;
+  --code-number: #1f5fbf;
+  --code-comment: #5f6f73;
+  --code-function: #0a6f7d;
+  --code-builtin: #075a66;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --code-keyword: #e48ccc;
+    --code-string: #7fd1a0;
+    --code-number: #8ab4f8;
+    --code-comment: #97a8ac;
+    --code-function: #6fd6e3;
+    --code-builtin: #cdf3f7;
+  }
+}
+
+.highlighter-rouge { position: relative; margin: 0 0 18px; }
+.highlighter-rouge pre.highlight { margin: 0; color: var(--text); tab-size: 4; }
+.highlighter-rouge[class*="language-"] pre.highlight { padding-top: 28px; }
+/* language tag in the top-right corner of a code block */
+.highlighter-rouge[class*="language-"]::before {
+  position: absolute; top: 6px; right: 12px; font: 500 11px/1 system-ui, sans-serif;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--text-2);
+}
+.language-python.highlighter-rouge::before { content: "python"; }
+.language-bash.highlighter-rouge::before { content: "bash"; }
+
+.highlight .c, .highlight .c1, .highlight .cm, .highlight .cs, .highlight .ch, .highlight .cp { color: var(--code-comment); font-style: italic; }
+.highlight .k, .highlight .kn, .highlight .kd, .highlight .kr, .highlight .kp, .highlight .kc, .highlight .ow { color: var(--code-keyword); font-weight: 500; }
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sa, .highlight .sb, .highlight .sc, .highlight .se, .highlight .sh, .highlight .sx, .highlight .sr, .highlight .ss { color: var(--code-string); }
+.highlight .sd { color: var(--code-comment); font-style: italic; }
+.highlight .si { color: var(--code-keyword); }
+.highlight .m, .highlight .mi, .highlight .mf, .highlight .mh, .highlight .mo, .highlight .il { color: var(--code-number); }
+.highlight .nf, .highlight .fm, .highlight .nc { color: var(--code-function); font-weight: 500; }
+.highlight .nb, .highlight .bp, .highlight .nd { color: var(--code-builtin); }
+.highlight .nn { color: var(--text); }
+.highlight .o, .highlight .p { color: var(--text); }
+.highlight .err { color: inherit; background: none; }
