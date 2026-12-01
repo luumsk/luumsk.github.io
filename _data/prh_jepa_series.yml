@@ -1,0 +1,18 @@
+# Series: the math of the Platonic Representation Hypothesis and JEPA.
+# `url` is filled in once a post exists (drafts get /blog/<year>/<file-slug>/ when served with --drafts).
+- title: "The linear algebra toolkit"
+  url: /blog/2026/prh-jepa-0-toolkit/
+- title: "What the PRH claims, and how alignment is measured"
+  url: /blog/2026/prh-jepa-1-what-prh-claims/
+- title: "Why would representations converge?"
+- title: "Reading an alignment number"
+- title: "JEPA from first principles"
+- title: "Collapse, and how the LeCun family prevents it"
+- title: "What a JEPA learns: the spectral view"
+- title: "LeJEPA and SIGReg"
+- title: "The Platonic Representation Theorem"
+- title: "Good views, bad views, and next-token prediction"
+- title: "The experiments behind the theorem"
+- title: "Scope: what the theorem covers"
+- title: "JEPA as a world model"
+- title: "What is a good view of a brain MRI?"

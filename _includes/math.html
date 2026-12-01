@@ -1,0 +1,26 @@
+<!-- KaTeX: loaded only on pages with `math: true` in their front matter.
+     kramdown turns $$...$$ into \( \) (inline) and \[ \] (display); auto-render typesets both. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+  onload="renderMathInElement(document.querySelector('.prose'), {
+    delimiters: [ {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false} ],
+    throwOnError: false,
+    macros: { '\\R': '\\mathbb{R}', '\\E': '\\mathbb{E}', '\\tr': '\\operatorname{tr}', '\\diag': '\\operatorname{diag}' }
+  });"></script>
+<style>
+  .prose .katex { font-size: 1.05em; }
+  .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; margin: 18px 0; }
+  /* Definition / result / notation boxes: <div class="box def" markdown="1"> ... </div> */
+  .prose .box { border: 1px solid var(--border); border-left: 4px solid var(--primary); background: var(--surface);
+                border-radius: 0 12px 12px 0; padding: 14px 18px 2px; margin: 0 0 22px; }
+  .prose .box > p:first-child { margin-bottom: 8px; }
+  .prose .box.result { border-left-color: var(--purple-num); }
+  .prose .box.example { border-left-color: var(--green); }
+  .prose .box.notation { border-left-color: var(--text-2); }
+  .prose .box-title { font-weight: 500; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-2); }
+  .prose .series { font-size: 14px; color: var(--text-2); background: var(--surface); border-radius: 12px; padding: 12px 16px; margin: 0 0 24px; }
+  .prose .series ol { margin: 6px 0 0; padding-left: 22px; }
+  .prose .series li { margin: 2px 0; }
+  .prose .series .here { color: var(--text); font-weight: 500; }
+</style>

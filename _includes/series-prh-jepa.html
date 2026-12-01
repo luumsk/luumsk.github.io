@@ -1,0 +1,8 @@
+<div class="series">
+  <strong>Series: the math of the Platonic Representation Hypothesis and JEPA.</strong> Study notes, from the definitions to the theorem.
+  <ol start="0">
+  {% for p in site.data.prh_jepa_series %}{% assign i = forloop.index0 %}
+    <li{% if i == include.current %} class="here"{% endif %}>{% if p.url and i != include.current %}<a href="{{ p.url }}">{{ p.title }}</a>{% else %}{{ p.title }}{% endif %}</li>
+  {% endfor %}
+  </ol>
+</div>
