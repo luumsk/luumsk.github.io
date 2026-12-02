@@ -10,3 +10,4 @@
   <link rel="stylesheet" href="/assets/css/site.css" />
   <link rel="stylesheet" href="/assets/css/syntax.css" />
   {% feed_meta %}
+  {% if site.gsc_verification and site.gsc_verification != "" %}<meta name="google-site-verification" content="{{ site.gsc_verification }}" />{% endif %}

@@ -37,6 +37,9 @@ exclude:
   - Gemfile.lock
   - run.sh
 
+# Google Search Console: paste the content="..." value from the HTML-tag method.
+gsc_verification: "sE-deIDw4kvi76198X1GnZxNVWeE4Ah-CmrUZod3tro"
+
 # SEO (jekyll-seo-tag)
 twitter:
   card: summary
