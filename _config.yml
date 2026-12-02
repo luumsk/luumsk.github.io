@@ -23,7 +23,7 @@ feed:
 defaults:
   - scope: { path: "" }
     values:
-      image: /assets/img/profile01.jpg
+      image: /assets/img/profile.jpg
   - scope: { path: "", type: posts }
     values:
       layout: post
