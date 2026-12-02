@@ -5,10 +5,13 @@ author: "Luu Minh Sao Khue"
 lang: en
 timezone: Asia/Novosibirsk
 
-# Paste your Google Scholar profile URL here, e.g.
-# https://scholar.google.com/citations?user=XXXXXXXXXXXX
-# The Scholar buttons stay hidden until this is filled in.
 scholar_url: "https://scholar.google.com/citations?user=6Jzlw1QAAAAJ"
+
+# Paper pages (_papers/*.md, layout: paper)
+collections:
+  papers:
+    output: true
+    permalink: /papers/:name/
 
 # Blog
 permalink: /blog/:year/:title/

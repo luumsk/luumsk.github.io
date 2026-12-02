@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{% include head-common.html %}
+  {% seo %}
+{%- capture pubdate -%}
+  {%- if page.date_precision == "year" -%}{{ page.date | date: "%Y" }}
+  {%- elsif page.date_precision == "month" -%}{{ page.date | date: "%Y/%m" }}
+  {%- else -%}{{ page.date | date: "%Y/%m/%d" }}{%- endif -%}
+{%- endcapture %}
+  <meta name="citation_title" content="{{ page.title | escape }}" />
+  {%- for a in page.authors %}
+  <meta name="citation_author" content="{{ a.family | escape }}, {{ a.given | escape }}" />
+  {%- endfor %}
+  <meta name="citation_publication_date" content="{{ pubdate }}" />
+  {%- if page.kind == "journal" %}
+  <meta name="citation_journal_title" content="{{ page.container | escape }}" />
+  {%- elsif page.kind == "conference" %}
+  <meta name="citation_conference_title" content="{{ page.container | escape }}" />
+  {%- endif %}
+  {%- if page.doi %}
+  <meta name="citation_doi" content="{{ page.doi }}" />
+  {%- endif %}
+  {%- if page.arxiv %}
+  <meta name="citation_arxiv_id" content="{{ page.arxiv }}" />
+  {%- endif %}
+  <meta name="citation_abstract_html_url" content="{{ page.url | absolute_url }}" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": {{ page.title | jsonify }},
+    "name": {{ page.title | jsonify }},
+    "url": {{ page.url | absolute_url | jsonify }},
+    "datePublished": {{ page.date | date: "%Y-%m-%d" | jsonify }},
+    {%- if page.doi %}
+    "identifier": { "@type": "PropertyValue", "propertyID": "DOI", "value": {{ page.doi | jsonify }} },
+    "sameAs": {{ page.doi | prepend: "https://doi.org/" | jsonify }},
+    {%- elsif page.arxiv %}
+    "sameAs": {{ page.arxiv | prepend: "https://arxiv.org/abs/" | jsonify }},
+    {%- endif %}
+    {%- if page.container %}
+    "isPartOf": { "@type": "{% if page.kind == 'journal' %}Periodical{% else %}CreativeWork{% endif %}", "name": {{ page.container | jsonify }} },
+    {%- endif %}
+    {%- assign body = content | strip %}{%- if body != "" %}
+    "abstract": {{ content | strip_html | strip | jsonify }},
+    {%- endif %}
+    "author": [
+      {%- for a in page.authors %}
+      {%- if a.me %}
+      { "@type": "Person", "name": "{{ site.author }}", "givenName": {{ a.given | jsonify }}, "familyName": {{ a.family | jsonify }}, "url": "{{ site.url }}/", "sameAs": ["https://orcid.org/0000-0002-6766-4966"{% if site.scholar_url and site.scholar_url != "" %}, "{{ site.scholar_url }}"{% endif %}] }{% unless forloop.last %},{% endunless %}
+      {%- else %}
+      { "@type": "Person", "name": {{ a.given | append: " " | append: a.family | jsonify }} }{% unless forloop.last %},{% endunless %}
+      {%- endif %}
+      {%- endfor %}
+    ]
+  }
+  </script>
+  <style>
+    .paper-authors { color: var(--text); font-size: 16px; line-height: 1.5; margin: 0 0 8px; }
+    .paper .byline { margin-bottom: 20px; }
+    .paper-links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .paper-links .ms { font-size: 18px; }
+    .paper .prose h2 { margin-top: 32px; }
+    .paper pre.bibtex { white-space: pre-wrap; word-break: break-word; font-size: 13px; }
+  </style>
+</head>
+<body>
+{% include appbar.html %}
+
+  <main class="wrap">
+    <article class="article paper">
+      <a class="back" href="/#publications"><span class="ms">arrow_back</span>All publications</a>
+      <h1>{{ page.title }}</h1>
+      <p class="paper-authors">
+        {%- for a in page.authors -%}
+        {%- if a.me %}<b>{{ site.author }}</b>{% else %}{{ a.given }} {{ a.family }}{% endif %}{% unless forloop.last %}, {% endunless %}
+        {%- endfor -%}
+      </p>
+      <div class="byline">
+        <span><em>{{ page.venue }}</em></span>
+        <span>·</span>
+        <time datetime="{{ page.date | date: '%Y-%m-%d' }}">
+          {%- if page.date_precision == "year" %}{{ page.date | date: "%Y" }}
+          {%- elsif page.date_precision == "month" %}{{ page.date | date: "%B %Y" }}
+          {%- else %}{{ page.date | date: "%-d %B %Y" }}{% endif -%}
+        </time>
+        {% if page.kind == "preprint" %}<span class="chip outline">Preprint</span>{% endif %}
+      </div>
+      <div class="paper-links">
+        {% if page.doi %}<a class="btn" href="https://doi.org/{{ page.doi }}" target="_blank" rel="noopener"><span class="ms">article</span>Publisher (DOI)</a>{% endif %}
+        {% if page.arxiv %}<a class="btn" href="https://arxiv.org/abs/{{ page.arxiv }}" target="_blank" rel="noopener"><span class="ms">article</span>arXiv</a>
+        <a class="btn" href="https://arxiv.org/pdf/{{ page.arxiv }}" target="_blank" rel="noopener"><span class="ms">article</span>PDF</a>{% endif %}
+        {% if page.post %}<a class="btn" href="{{ page.post }}"><span class="ms">campaign</span>Blog explainer</a>{% endif %}
+      </div>
+      <div class="prose">
+        <h2>Abstract</h2>
+        {% if body != "" %}
+{{ content }}
+        {% else %}
+        <p>The abstract is available on the <a href="https://doi.org/{{ page.doi }}" target="_blank" rel="noopener">publisher's page</a>.</p>
+        {% endif %}
+        <h2>Cite</h2>
+        <pre class="bibtex"><code>{{ page.bibtex | escape }}</code></pre>
+        <button class="btn" type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.innerText).then(()=>{this.textContent='Copied'})">Copy BibTeX</button>
+      </div>
+    </article>
+  </main>
+
+{% include footer.html %}
+</body>
+</html>

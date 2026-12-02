@@ -94,4 +94,4 @@ The MRI sequence is an easy, global label, and it is the only one shared by all 
 
 ---
 
-📄 Paper: [arXiv](https://arxiv.org/abs/2610.13027) · 💻 Code: [GitHub](https://github.com/BrainFM/brainfm-profiler/tree/main/representation_utility)
+📄 Paper: [abstract & BibTeX](/papers/mri-foundation-models-cross-dataset-failure/) · [arXiv](https://arxiv.org/abs/2610.13027) · 💻 Code: [GitHub](https://github.com/BrainFM/brainfm-profiler/tree/main/representation_utility)
