@@ -291,4 +291,4 @@ Applied to the PRH's 0.16: it is 16 times chance and more than 130 null standard
 
 </div>
 
-Next: Part II of the series starts with JEPA itself. Post 4 derives the objective from first principles: LeCun's argument for predicting in representation space, I-JEPA, V-JEPA's L1 loss, and the predictor's conditioning variable.
+Next: Part II of the series starts with JEPA itself. [Post 4](/blog/2026/prh-jepa-4-jepa-first-principles/) derives the objective from first principles: LeCun's argument for predicting in representation space, I-JEPA, V-JEPA's L1 loss, and the predictor's conditioning variable.
