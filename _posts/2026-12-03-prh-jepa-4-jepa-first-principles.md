@@ -345,4 +345,4 @@ In my brain MRI project, idea C trains a JEPA whose context is one acquisition a
 
 </div>
 
-Next: Post 5, "Collapse, and how the LeCun family prevents it", derives VICReg and Barlow Twins as whitening in disguise and shows how to monitor collapse without labels.
+Next: [Collapse, and how the LeCun family prevents it](/blog/2026/prh-jepa-5-collapse/) derives VICReg and Barlow Twins as whitening in disguise and shows how to monitor collapse without labels.
