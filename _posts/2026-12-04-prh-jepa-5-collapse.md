@@ -313,4 +313,4 @@ Log RankMe **and** the spread (mean standard deviation per dimension) on a fixed
 
 </div>
 
-Next: Post 6, "What a JEPA learns: the spectral view", proves that a whitened JEPA learns the top eigenvectors of the graph its positive pairs draw.
+Next: [What a JEPA learns: the spectral view](/blog/2026/prh-jepa-6-spectral-view/) proves that a whitened JEPA learns the top eigenvectors of the graph its positive pairs draw.
