@@ -6,7 +6,7 @@ venue: "arXiv:2610.13027"
 kind: preprint
 date_precision: day
 arxiv: "2610.13027"
-post: /blog/2026/why-frozen-mri-features-break-on-new-datasets/
+# post: /blog/2026/why-frozen-mri-features-break-on-new-datasets/  # re-enable when the post is republished
 authors:
   - { given: "Minh Sao Khue", family: "Luu", me: true }
   - { given: "Bair N.", family: "Tuchinov" }
