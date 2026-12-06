@@ -304,4 +304,4 @@ How it relates to the earlier posts:
 
 </div>
 
-Next: Post 8, "The Platonic Representation Theorem", proves that JEPAs trained separately on any number of modalities learn the same representation up to one rotation, when they share their positive pairs.
+Next: [Part 8, the Platonic Representation Theorem](/blog/2026/prh-jepa-8-platonic-theorem/), proves that JEPAs trained separately on any number of modalities learn the same representation up to one rotation, when they share their positive pairs.
