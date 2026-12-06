@@ -285,4 +285,4 @@ Nothing in Prop. 1 mentions images, text or any modality. The minimizer depends 
 
 </div>
 
-Next: Post 7, "LeJEPA and SIGReg", derives why the isotropic Gaussian is the best target distribution for embeddings and how SIGReg enforces it with random one-dimensional projections.
+Next: [LeJEPA and SIGReg](/blog/2026/prh-jepa-7-lejepa-sigreg/) derives why the isotropic Gaussian is the best target distribution for embeddings and how SIGReg enforces it with random one-dimensional projections.
