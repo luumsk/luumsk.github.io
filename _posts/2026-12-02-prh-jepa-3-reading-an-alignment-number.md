@@ -164,22 +164,22 @@ Now replace the raw pixels with an **untrained** one-layer network, $$\phi(x) = 
   <text x="596" y="224" fill="currentColor" opacity="0.75" text-anchor="end" font-size="11">raw pixels, left vs right: 0.197</text>
   <path d="M70 247.8 H600" stroke="currentColor" stroke-dasharray="2 4" opacity="0.5"/>
   <text x="596" y="243" fill="currentColor" opacity="0.75" text-anchor="end" font-size="11">chance: 0.0098</text>
-  <polyline fill="none" stroke-width="2" style="stroke:var(--demo-tp)" points="80,245.4 180,199.4 280,127.5 380,80.4 480,55.5 580,44.3"/>
-  <polyline fill="none" stroke-width="2" style="stroke:var(--demo-fn)" points="80,245.2 180,226.9 280,212.8 380,208.9 480,206.4 580,205.3"/>
-  <g style="fill:var(--demo-tp);stroke:var(--bg)" stroke-width="2">
+  <polyline fill="none" stroke-width="2" style="stroke:var(--demo-tp, #1f6fd1)" points="80,245.4 180,199.4 280,127.5 380,80.4 480,55.5 580,44.3"/>
+  <polyline fill="none" stroke-width="2" style="stroke:var(--demo-fn, #e82f81)" points="80,245.2 180,226.9 280,212.8 380,208.9 480,206.4 580,205.3"/>
+  <g style="fill:var(--demo-tp, #1f6fd1);stroke:var(--bg)" stroke-width="2">
     <circle cx="80" cy="245.4" r="5"><title>width 4, same input: 0.021</title></circle><circle cx="180" cy="199.4" r="5"><title>width 16, same input: 0.230</title></circle>
     <circle cx="280" cy="127.5" r="5"><title>width 64, same input: 0.557</title></circle><circle cx="380" cy="80.4" r="5"><title>width 256, same input: 0.771</title></circle>
     <circle cx="480" cy="55.5" r="5"><title>width 1024, same input: 0.884</title></circle><circle cx="580" cy="44.3" r="5"><title>width 4096, same input: 0.935</title></circle>
   </g>
-  <g style="fill:var(--demo-fn);stroke:var(--bg)" stroke-width="2">
+  <g style="fill:var(--demo-fn, #e82f81);stroke:var(--bg)" stroke-width="2">
     <circle cx="80" cy="245.2" r="5"><title>width 4, left vs right: 0.022</title></circle><circle cx="180" cy="226.9" r="5"><title>width 16, left vs right: 0.105</title></circle>
     <circle cx="280" cy="212.8" r="5"><title>width 64, left vs right: 0.169</title></circle><circle cx="380" cy="208.9" r="5"><title>width 256, left vs right: 0.187</title></circle>
     <circle cx="480" cy="206.4" r="5"><title>width 1024, left vs right: 0.198</title></circle><circle cx="580" cy="205.3" r="5"><title>width 4096, left vs right: 0.203</title></circle>
   </g>
   <g fill="currentColor"><text x="268" y="108" text-anchor="end">two random nets, same input</text><text x="300" y="186">random nets, left half vs right half</text></g>
   <g transform="translate(82 12)">
-    <rect width="12" height="3" y="-4" style="fill:var(--demo-tp)"/><text x="18" y="0" fill="currentColor">same input</text>
-    <rect x="110" width="12" height="3" y="-4" style="fill:var(--demo-fn)"/><text x="128" y="0" fill="currentColor">left vs right</text>
+    <rect width="12" height="3" y="-4" style="fill:var(--demo-tp, #1f6fd1)"/><text x="18" y="0" fill="currentColor">same input</text>
+    <rect x="110" width="12" height="3" y="-4" style="fill:var(--demo-fn, #e82f81)"/><text x="128" y="0" fill="currentColor">left vs right</text>
   </g>
 </svg>
 <figcaption>Mutual 10-NN between two untrained one-layer ReLU networks with different random weights, N = 1024 digits. Hover a point for its value.</figcaption>

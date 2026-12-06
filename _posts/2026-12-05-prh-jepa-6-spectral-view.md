@@ -112,12 +112,12 @@ $$\phi_1$$ is positive on one triangle and negative on the other, and smaller at
   <g stroke="currentColor" stroke-width="1.6" opacity="0.7">
     <path d="M80 45 L80 155 L190 100 Z" fill="none"/><path d="M440 45 L440 155 L330 100 Z" fill="none"/><path d="M190 100 H330" stroke-dasharray="5 4"/>
   </g>
-  <g style="fill:var(--demo-tp);stroke:var(--bg)" stroke-width="2">
+  <g style="fill:var(--demo-tp, #1f6fd1);stroke:var(--bg)" stroke-width="2">
     <circle cx="80" cy="45" r="22"><title>state 0: phi_1 = 1.178</title></circle>
     <circle cx="80" cy="155" r="22"><title>state 1: phi_1 = 1.178</title></circle>
     <circle cx="190" cy="100" r="13"><title>state 2: phi_1 = 0.696</title></circle>
   </g>
-  <g style="fill:var(--demo-fn);stroke:var(--bg)" stroke-width="2">
+  <g style="fill:var(--demo-fn, #e82f81);stroke:var(--bg)" stroke-width="2">
     <circle cx="330" cy="100" r="13"><title>state 3: phi_1 = -0.696</title></circle>
     <circle cx="440" cy="45" r="22"><title>state 4: phi_1 = -1.178</title></circle>
     <circle cx="440" cy="155" r="22"><title>state 5: phi_1 = -1.178</title></circle>

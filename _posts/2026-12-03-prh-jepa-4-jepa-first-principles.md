@@ -45,21 +45,21 @@ The three families differ in **where** they compute the energy (I-JEPA Fig. 2):
   <g fill="currentColor" text-anchor="middle" font-weight="600"><text x="110" y="16">(a) joint-embedding</text><text x="330" y="16">(b) generative</text><text x="550" y="16">(c) JEPA</text></g>
   <!-- (a) -->
   <g>
-    <rect x="70" y="32" width="80" height="40" rx="8" style="fill:var(--demo-tp)" opacity="0.2"/>
+    <rect x="70" y="32" width="80" height="40" rx="8" style="fill:var(--demo-tp, #1f6fd1);fill-opacity:0.22;stroke:var(--demo-tp, #1f6fd1);stroke-width:1.5"/>
     <g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="20" y="130" width="70" height="30" rx="6"/><rect x="130" y="130" width="70" height="30" rx="6"/></g>
     <g fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#p4a)"><path d="M55 204 V162"/><path d="M165 204 V162"/><path d="M55 130 V52 H68"/><path d="M165 130 V52 H152"/></g>
     <g fill="currentColor" text-anchor="middle"><text x="55" y="220">x</text><text x="165" y="220">y</text><text x="55" y="149">encoder</text><text x="165" y="149">encoder</text><text x="110" y="50">compare</text><text x="110" y="64" font-size="10">embeddings</text></g>
   </g>
   <!-- (b) -->
   <g transform="translate(220 0)">
-    <rect x="70" y="32" width="80" height="40" rx="8" style="fill:var(--demo-fn)" opacity="0.2"/>
+    <rect x="70" y="32" width="80" height="40" rx="8" style="fill:var(--demo-fn, #e82f81);fill-opacity:0.22;stroke:var(--demo-fn, #e82f81);stroke-width:1.5"/>
     <g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="20" y="130" width="70" height="30" rx="6"/><rect x="20" y="84" width="70" height="30" rx="6"/></g>
     <g fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#p4a)"><path d="M55 204 V162"/><path d="M55 130 V116"/><path d="M55 84 V52 H68"/><path d="M165 204 V52 H152"/><path d="M122 99 H92"/></g>
     <g fill="currentColor" text-anchor="middle"><text x="55" y="220">x</text><text x="165" y="220">y</text><text x="55" y="149">encoder</text><text x="55" y="103">decoder</text><text x="131" y="103">Δ</text><text x="110" y="50">compare</text><text x="110" y="64" font-size="10">pixels/tokens</text></g>
   </g>
   <!-- (c) -->
   <g transform="translate(440 0)">
-    <rect x="70" y="32" width="80" height="40" rx="8" style="fill:var(--demo-tp)" opacity="0.2"/>
+    <rect x="70" y="32" width="80" height="40" rx="8" style="fill:var(--demo-tp, #1f6fd1);fill-opacity:0.22;stroke:var(--demo-tp, #1f6fd1);stroke-width:1.5"/>
     <g fill="none" stroke="currentColor" stroke-width="1.2"><rect x="20" y="130" width="70" height="30" rx="6"/><rect x="20" y="84" width="70" height="30" rx="6"/><rect x="130" y="130" width="70" height="30" rx="6"/></g>
     <g fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#p4a)"><path d="M55 204 V162"/><path d="M55 130 V116"/><path d="M55 84 V52 H68"/><path d="M165 204 V162"/><path d="M165 130 V52 H152"/><path d="M122 99 H92"/></g>
     <g fill="currentColor" text-anchor="middle"><text x="55" y="220">x</text><text x="165" y="220">y</text><text x="55" y="149">encoder</text><text x="55" y="103">predictor</text><text x="165" y="143">target</text><text x="165" y="155" font-size="10">encoder</text><text x="131" y="103">Δ</text><text x="110" y="50">compare</text><text x="110" y="64" font-size="10">embeddings</text></g>
