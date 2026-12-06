@@ -9,9 +9,23 @@ math: true
 
 This series works through the math of the **Platonic Representation Hypothesis** (PRH) and of **Joint-Embedding Predictive Architectures** (JEPAs), up to the 2026 theorem by Balestriero and LeCun that connects the two. The PRH says that models trained on different kinds of data end up organizing the world in the same way. JEPAs are a family of models that learn by predicting one view of the data from another. The proofs behind both reuse the same nine mathematical tools. This post explains each tool once, in plain words and with a small worked example, so later posts can use them without stopping.
 
+**The story of the series in one paragraph.** Two models trained on different data may learn the same picture of the world, but drawn in their own coordinates. To say "the same", we need a way to compare pictures that ignores the coordinates: tables of similarities (sections 1–2) and rotations (sections 4 and 6). To say *why* they would be the same, we need to know what a JEPA learns. Under a whitening constraint that rules out collapse (section 3), it learns the top eigenvectors of the graph its training pairs draw on the world's states (sections 5, 7 and 8). Those eigenvectors are unique up to a rotation when the graph has a spectral gap, and that is the Platonic Representation Theorem of part 8. The question that runs through the whole series is: **the same up to what?** Up to a rotation is a strong claim; up to any invertible matrix is a weak one.
+
 <!--more-->
 
 **Code:** every number in this post comes from [`post0_toolkit.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post0_toolkit.py) (NumPy only, runs in under a second).
+
+**One analogy for the whole post.** Think of an encoder as a mapmaker drawing a map of a city: each input is a landmark, its embedding is where the landmark goes on the page. Two models are two mapmakers. Every tool below answers a question about such maps: how to compare them, when they are the same map turned on the page, and what makes a mapmaker draw one map and not another.
+
+**How the tools fit together.**
+
+| question | tools |
+|---|---|
+| how do we compare two maps drawn in different coordinates? | Gram matrices, centering (§1–2); the turn that lines them up, Procrustes (§6) |
+| what does "the same map, turned" mean? | rotations and "unique up to rotation" (§4) |
+| how do we stop a mapmaker drawing every landmark on one spot? | covariance and whitening (§3) |
+| which map does a JEPA draw? | eigenvectors and Ky Fan (§5), weighted inner products (§7), the pairing graph (§8) |
+| how does LeJEPA check the shape of the map? | characteristic functions (§9) |
 
 ## Notation for the whole series
 
@@ -46,7 +60,7 @@ is the table of dot products between every pair of inputs. It records how simila
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-A Gram matrix is like a table of friendships. It does not record *where* each input sits, only how alike the model thinks every two inputs are. That is what makes it useful: two models that use completely different coordinates can still be compared through their tables.
+A Gram matrix is the table of distances printed in the corner of a road map. It does not record *where* each landmark sits on the page, only how close every two landmarks are. That is what makes it useful: two maps drawn in completely different coordinates can still be compared through their tables.
 
 </div>
 
@@ -77,7 +91,7 @@ The Gram matrix of the centered embeddings is $$F_cF_c^\top = HFF^\top H = HGH$$
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Centering is like measuring everyone's height relative to the average height. If every embedding contains the same offset (say, every image is a bit bright), that shared part says nothing about how inputs *differ*, so we remove it before comparing.
+Centering puts the middle of the city at the middle of the page. If every landmark is shifted by the same amount (say, every image is a bit bright), that shared shift says nothing about how landmarks *differ*, so we remove it before comparing maps.
 
 </div>
 
@@ -111,7 +125,7 @@ An embedding $$h$$ is **whitened** if $$\E h = 0$$ and $$\E\,hh^\top = I_k$$. In
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Think of standardizing exam scores: each subject is rescaled to mean 0 and spread 1, and overlapping subjects are untangled so each one adds new information. A whitened embedding uses every one of its $$k$$ directions equally. No direction is wasted, and no direction dominates.
+A whitened map uses the whole page: it is spread out equally in every direction, not squashed into a thin strip, and its two axes say different things. A mapmaker who draws every landmark on one spot (collapse), or along one street (dimensional collapse), cannot produce such a map. No direction is wasted, and no direction dominates.
 
 </div>
 
@@ -229,7 +243,7 @@ In plain words: to capture as much of $$A$$ as possible with $$k$$ directions, p
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-The eigenvectors of $$A$$ are the directions along which $$A$$ acts most strongly, ranked by their eigenvalues. Keeping the top $$k$$ is like PCA keeping the $$k$$ directions of largest variance. If directions $$k$$ and $$k+1$$ are equally strong, there is no reason to prefer one, and the answer stops being unique.
+A mapmaker allowed only $$k$$ directions on the page should spend them on the directions that matter most, ranked by eigenvalue, as PCA keeps the directions of largest variance. If directions $$k$$ and $$k+1$$ matter equally, there is no reason to draw one rather than the other, and different mapmakers may draw different maps.
 
 </div>
 
@@ -273,7 +287,7 @@ The best rotation is $$R = UV^\top$$, where $$YX^\top = U\Sigma V^\top$$. The la
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Two people photograph the same constellation, holding their cameras at different angles. Procrustes finds how far to turn one photo so it lies on top of the other. It needs enough stars that are matched between the photos (pairs), and at least $$k$$ of them in general position, to pin the turn down.
+Lay one map on top of the other and turn it until the landmarks line up. Procrustes finds that turn. It needs landmarks known on both maps (pairs), and at least $$k$$ of them in general position, to pin the turn down.
 
 </div>
 
@@ -308,7 +322,7 @@ So a whitened embedding is the same thing as $$k$$ orthonormal functions that ar
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-This is a weighted average, like a survey weighted by population: states that occur often count more than rare ones. Being "orthogonal to the constant" just means having mean 0, and "orthonormal" means unit variance and no correlation, which is whitening again.
+A busy district matters more on a city map than an empty field: states that occur often count more than rare ones. Being "orthogonal to the constant" just means having mean 0, and "orthonormal" means unit variance and no correlation, which is whitening again.
 
 </div>
 
@@ -327,7 +341,7 @@ Averaging a constant gives the same constant ($$T\mathbf 1 = \mathbf 1$$), so th
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Picture a walker hopping between states along the edges. Inside a tightly linked group it moves around freely, but it rarely crosses a weak edge. The eigenfunctions with eigenvalues close to 1 are the patterns the walker hardly changes: roughly constant inside each group, different between groups. A large spectral gap means this group structure stands out clearly.
+Picture the city's districts joined by streets, with heavy traffic inside each neighbourhood and one narrow bridge between two of them. A walker moves freely inside a neighbourhood but rarely crosses the bridge. The eigenfunctions with eigenvalues close to 1 are the patterns the walker hardly changes: roughly constant inside each neighbourhood, different across the bridge. A large spectral gap means the neighbourhoods stand out clearly, and every good mapmaker will draw them apart.
 
 </div>
 
@@ -381,7 +395,7 @@ It is a kind of fingerprint of the distribution. It exists for every distributio
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-The characteristic function probes a distribution with waves of every frequency $$t$$ and records how it responds, a bit like identifying a bell by the tones it rings. Two distributions that respond identically at every frequency are the same distribution.
+The map analogy does not fit here, so a different one: the characteristic function probes a distribution with waves of every frequency $$t$$ and records how it responds, a bit like identifying a bell by the tones it rings. Two distributions that respond identically at every frequency are the same distribution.
 
 </div>
 

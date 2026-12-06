@@ -14,11 +14,15 @@ math: true
 
 We derive the precise answer step by step, list what it assumes, and check it in a small world with four kinds of weather.
 
+**The story of this post in one paragraph.** Suppose an image model and a text model both learn by telling pairs that really appeared together from random pairs. The best way to play that game is to score each pair by how much more often the two things appear together than chance would predict: the PMI. If images and captions are just two names for the same world events, their PMI tables are the same table. So the two models must end up with the same similarity table, and their embeddings differ only by a rotation. The catch, and the thread to follow, is what this needs: both modalities must agree on **which things go together** (shared positive pairs), and each observation must be a perfect renaming of an event. Part 8 proves a JEPA version of this argument, and part 9 asks what happens when the positive pairs differ.
+
 <!--more-->
 
 The source is Huh et al., [*The Platonic Representation Hypothesis*](https://arxiv.org/abs/2405.07987), Sections 3, 4 and 6 and Appendix F. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/).
 
 **Code:** every number in this post comes from [`post2_pmi.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post2_pmi.py) (NumPy only, runs in a few seconds).
+
+**One analogy for the whole post.** Two people keep a diary of the same weather, day after day. One keeps it in photos, the other in words. The question of this post is why two models, each reading one diary, would learn the same thing.
 
 ## 1. Three pressures toward one solution
 
@@ -67,7 +71,7 @@ To get a precise answer, the paper simplifies the world a lot.
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-A bijective observation is a perfect translation. The photo and the caption are the same event written in two different languages, and nothing is lost in either direction. Any statistic about events therefore has an exact copy in each language.
+In the two diaries, every rainy day gets the same rain photo and the word "rainy", and no two kinds of weather share a photo or a word. Each diary is the weather under another name: nothing lost, nothing added. So any count about the weather, such as how often rain follows cloud, is the same in both diaries.
 
 </div>
 
@@ -128,6 +132,8 @@ The second form, used in eq. 4 of the paper, follows from $$P_{\text{coor}}(x_a 
 
 ## 4. A contrastive learner recovers PMI
 
+We want to know what similarity a *perfect* contrastive learner ends up with. The answer will turn out to be a formula about the world alone, which is why it cannot depend on the modality.
+
 **The learner.** A **contrastive learner** is trained on a simple game: here are two observations, did they really appear together, or were they paired at random?
 
 - **Positive pairs** $$(x, x^+)$$ really co-occurred: they are drawn from $$P_{\text{coor}}$$.
@@ -175,7 +181,7 @@ The best possible score of a binary NCE learner is $$g^\star = K_{\text{PMI}} + 
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-To tell real pairs from random ones, the most useful clue is: how much more often do these two appear together than they would by chance? That clue is exactly PMI. A learner that plays the game as well as possible is forced to discover it, without ever being told about PMI.
+Shown two diary pages, the learner must say whether they come from neighbouring days or were drawn at random. The most useful clue is: how much more often do these two kinds of weather sit side by side than chance would predict? That clue is exactly PMI. A learner that plays the game as well as possible is forced to discover it, without ever being told about PMI.
 
 </div>
 
@@ -247,7 +253,7 @@ In plain words: a perfect contrastive learner on images and a perfect contrastiv
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Both models answer the same question, "which events go together?", about the same world. Since there is only one correct answer, they must give it, each written in its own coordinates. Their similarity tables then match, and the embeddings differ only by a rotation.
+The photo-diary model and the word-diary model answer the same question, "which kinds of weather sit side by side?", about the same weather. There is only one correct answer, so both must give it, each written in its own coordinates. Their similarity tables then match, and the embeddings differ only by a rotation.
 
 </div>
 

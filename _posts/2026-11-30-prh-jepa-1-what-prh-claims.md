@@ -9,11 +9,15 @@ math: true
 
 In 2024, Huh, Cheung, Wang and Isola argued that neural networks trained on images and networks trained on text are slowly learning the *same* picture of the world. They called this the **Platonic Representation Hypothesis** (PRH). Whether it holds depends on what "the same" means, and the paper measures it with specific formulas. This post states the claim precisely, derives the two measures behind the evidence, and uses a nine-point example to show what each measure can and cannot see.
 
+**The story of this post in one paragraph.** The PRH says that models of images and models of text are learning the same picture of the world. But their vectors live in different spaces, so "the same" cannot mean "the same numbers". It can only mean: the two models agree on *which inputs are similar*. That turns the claim into a comparison of two similarity tables, and every way of comparing tables decides for us what "the same" means. Mutual nearest neighbours asks whether each item has the same close neighbours in both models; CKA asks whether the whole layout matches, and is dominated by the largest distances. The tension to keep in mind: **each metric is blind to something**, so a high or low score is only a statement about what that metric can see. This sets up part 2 (why models would converge at all) and part 3 (how to read the size of a score).
+
 <!--more-->
 
 The source is Huh et al., [*The Platonic Representation Hypothesis*](https://arxiv.org/abs/2405.07987) (ICML 2024). Section numbers below refer to that paper. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/).
 
 **Code:** every number in this post comes from [`post1_metrics.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post1_metrics.py) (NumPy only, runs in under a second).
+
+**One analogy for the whole post.** One person draws a map of a city; another writes walking directions. Each model is one of these two descriptions, and an alignment metric is a way of checking whether they describe the same city.
 
 ## 1. The claim
 
@@ -80,7 +84,7 @@ We cannot compare an image model's vectors (in $$\R^n$$) with a language model's
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Compare two translations of a novel. Checking them word by word is pointless, since the languages differ. But you can check whether both translations put the same characters together in the same scenes. A kernel is that "who goes with whom" table, and alignment compares two such tables.
+Comparing a map with walking directions symbol by symbol is pointless: one uses lines on paper, the other sentences. But both can answer "which places are close to which?". A kernel is that table of closeness, and alignment compares the two tables.
 
 </div>
 
@@ -114,7 +118,7 @@ In words: for each item, count how many of its $$\kappa$$ nearest neighbours the
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Ask two people to name, for each person in a group, their 10 closest friends. The score is the fraction of friends both people name. It only checks *who* is close, never *how* close.
+For each landmark, ask both the map and the directions for its 10 nearest landmarks, and count how many they name in common. The score only checks *which* places are near, never *how* near, and never how the districts are laid out across the city.
 
 </div>
 
@@ -257,7 +261,7 @@ def cka(A, B):
 
 The [full script](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post1_metrics.py) builds the nine points and the four transformations.
 
-The two metrics answer different questions. $$m_{\text{NN}}$$ asks: does each item have the same neighbours? CKA asks: does the overall layout match? And CKA's answer is dominated by the largest distances. The PRH chose the local question.
+The two metrics answer different questions, and the table shows each one's blind spot. $$m_{\text{NN}}$$ asks: does each item have the same neighbours? It cannot see the global layout (row 2). CKA asks: does the overall layout match? It is dominated by the largest distances and barely sees local structure (row 3). The PRH chose the local question.
 
 ## 6. The evidence, briefly
 

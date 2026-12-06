@@ -15,9 +15,13 @@ math: true
 
 Everything is checked on real data. The post ends with a checklist for reading any alignment number, which we will reuse for the JEPA theorem paper later in the series.
 
+**The story of this post in one paragraph.** An alignment score is a count of shared neighbours, and counts can be high for reasons that have nothing to do with two models learning the same world. Some overlap happens by pure chance, and we can compute exactly how much. Beyond chance, the score also moves with things the experimenter chooses: how many items, how many neighbours, how wide the network is even before training, how many layers were tried, and whether a map was fitted on the same pairs it is scored on. The tension to keep in mind: **"above chance" is a low bar, and "meaningful" is a high one.** Each section adds one reference point between them, and the checklist at the end collects them. Part 10 uses that checklist to read the JEPA theorem paper's numbers.
+
 <!--more-->
 
 **Code:** every number in this post comes from [`post3_alignment_numbers.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post3_alignment_numbers.py) (NumPy and scikit-learn, runs in about ten seconds).
+
+**One analogy for the whole post.** Two people each write, for everyone in a town, a list of that person's 10 closest friends. The alignment score is how much their lists agree. Each section asks: how much would two such lists agree even if neither writer knew anything about friendship?
 
 ## 1. A testbed: two halves of a digit
 
@@ -61,7 +65,7 @@ For the PRH protocol: $$10/1023 = 0.0098$$. In plain words: two unrelated models
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Two strangers each pick 10 "closest friends" at random from a town of 1,024 people. On average they pick only 0.1 people in common. Any overlap much larger than that needs an explanation.
+Two writers who know nothing about the town each pick 10 "closest friends" for a person at random from 1,024 people. On average their picks share only 0.1 people. Any overlap much larger than that needs an explanation.
 
 </div>
 
@@ -85,7 +89,7 @@ The formula above assumes that, without a real link, neighbour sets are perfectl
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Shuffle the name tags at a party. Everyone stays where they are, so each group keeps its shape, but the tags no longer match the people. Any agreement that survives the shuffle is coincidence, which is exactly what we want to measure.
+Keep both lists exactly as written, but shuffle the names at the top of the second writer's lists, so each list now describes the wrong person. Each list still has its own shape (popular people stay popular), but the link between the two writers is broken. Any agreement that survives the shuffle is coincidence, which is exactly what we want to measure.
 
 </div>
 
@@ -119,7 +123,7 @@ To compare two models, score both on the **same items**, and estimate the uncert
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-The null tells you whether a coin is biased at all. The bootstrap tells you how precisely you know *how* biased it is. To claim one coin is more biased than another, you need the second kind of answer.
+The shuffle tells you whether the two writers agree at all. It does not tell you how much their agreement would change if you had asked about a different 1,024 townspeople. To claim that one pair of writers agrees more than another pair, you need that second answer, and you get it by redrawing the townspeople.
 
 </div>
 
@@ -144,7 +148,7 @@ The table shows two trends that pull in opposite directions:
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-"Who are your 10 closest friends?" means something very different in a village of 128 people than in a town of 1,797. In the town, the 10 closest are a tiny, very specific circle, so two descriptions must agree on fine details to match. But a match there is also far less likely by luck.
+"Who are your 10 closest friends?" means something very different in a village of 128 people than in a town of 1,797. In the town, the 10 closest are a tiny, very specific circle, so two writers must agree on fine details to match. But a match there is also far less likely by luck.
 
 </div>
 
@@ -208,7 +212,7 @@ The **central limit theorem** adds that the remaining random wobble shrinks like
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Each hidden unit is like one random question asked about the input. Ask 4 random questions and the answers are noisy; ask 4,096 and the average answer is stable. Two polls of 4,096 random people from the same population give the same result, even though they asked different people. Two wide random networks are two such large polls.
+Two writers who know nothing about friendship both guess "friends are people who live nearby", reading the same street map. Each glances at a few random streets (hidden units); with 4 glances their guesses are noisy, with 4,096 they are stable. So their lists agree more and more as they look harder, yet neither learned anything about friendship: they only copied the map. That is a wide random network.
 
 </div>
 
@@ -230,7 +234,7 @@ For 24 × 24 = 576 layer pairs, with $$\mu_0 = 0.0098$$ and $$s = 0.0011$$, this
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Roll 576 fair dice and look only at the highest one: it will almost surely show a six, even though no die is loaded. Reporting the best of many tries makes chance look better than it is.
+Ask 576 pairs of writers who know nothing about the town, and report only the pair whose lists overlap most. That pair will look better than chance, even though none of them knows anything. Reporting the best of many tries makes chance look better than it is.
 
 </div>
 
@@ -251,7 +255,7 @@ With up to about $$2k$$ pairs, the rotation lines up unrelated points with their
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-With thousands of knobs to turn, a map can match up any small set of pairs, like a student who memorizes the answers to the exam questions they have already seen. Only questions they have never seen reveal whether they learned anything.
+Suppose you may redraw the second writer's notes with thousands of adjustable knobs, using a few people whose lists you know should match. You can make those few match perfectly, even between lists written about two different towns. Only people you never tuned on reveal whether the lists really agree.
 
 </div>
 
@@ -291,4 +295,4 @@ Applied to the PRH's 0.16: it is 16 times chance and more than 130 null standard
 
 </div>
 
-Next: Part II of the series starts with JEPA itself. [Post 4](/blog/2026/prh-jepa-4-jepa-first-principles/) derives the objective from first principles: LeCun's argument for predicting in representation space, I-JEPA, V-JEPA's L1 loss, and the predictor's conditioning variable.
+Next: Part II of the series starts with JEPA itself. [Post 4](/blog/2026/prh-jepa-4-jepa-first-principles/) explains what a JEPA learns: to guess a summary of the hidden part of an input from the visible part, why its loss rewards keeping information, and why the same loss also rewards collapse.

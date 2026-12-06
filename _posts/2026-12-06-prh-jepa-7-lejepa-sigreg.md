@@ -15,11 +15,15 @@ math: true
 
 The resulting loss, LeJEPA, has one trade-off weight and no stop-gradient or teacher network. The JEPA theorem paper trains its encoders with it.
 
+**The story of this post in one paragraph.** Whitening fixes the covariance of the embeddings, but many very different clouds share one covariance, including nearly collapsed ones. LeJEPA asks for the whole shape: an isotropic Gaussian. The post has two halves. **Why that shape:** a frozen encoder will be read by probes trained later on tasks nobody knows yet, and the isotropic Gaussian is the shape that makes the worst such probe as good as possible (§2–3). **How to enforce it:** checking a high-dimensional shape directly is expensive, but a shape is fixed by all its one-dimensional shadows, so it is enough to test random projections against $$\mathcal N(0,1)$$ (§4). The test must be both strict and safe to train with; moments fail one or the other, and the Epps–Pulley test passes both (§5–6). The result is the training objective used by the theorem paper of part 8.
+
 <!--more-->
 
 The source is Balestriero & LeCun, [*LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics*](https://arxiv.org/abs/2511.08544), Sections 2–5 and Appendix B. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/); characteristic functions are in its §9.
 
 **Code:** every number in this post comes from [`post7_lejepa.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post7_lejepa.py) (NumPy only, runs in about a second).
+
+**One analogy for the whole post.** Think of the cloud of embeddings as a lump of clay. LeJEPA wants to shape it into a smooth, round ball, and since it cannot see the whole lump at once, it checks the shape by the shadows it casts.
 
 ## 1. What LeJEPA asks of a JEPA
 
@@ -76,7 +80,7 @@ The anisotropic embedding carries the same total variance, but its probe varies 
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-A direction with tiny variance is like a ruler with very fine, faint marks. The probe has to read a large coefficient off a small signal, so noise is amplified; and the ridge penalty, which dislikes large coefficients, shrinks exactly that coefficient the most. Spreading the same variance evenly gives every direction a readable scale.
+A later user will measure the clay along a direction of their choosing. Where the lump is squashed thin, that measurement is like a ruler with very fine, faint marks: the probe has to read a large coefficient off a small signal, so noise is amplified, and the ridge penalty, which dislikes large coefficients, shrinks exactly that coefficient the most. A round ball of the same total size gives every direction a readable scale.
 
 </div>
 
@@ -113,7 +117,7 @@ The Laplace density has a kink at 0, so its score $$-\operatorname{sign}(x)/b$$ 
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-A nearest-neighbour probe averages labels over a small ball. If the density of points changes sharply inside the ball, more neighbours sit on one side than the other, and the average is pulled off-centre: that is the bias. The smoothest possible density for a given spread is the Gaussian, and the evenest spread is isotropic.
+A nearest-neighbour probe pinches off a small piece of the clay and averages the labels inside it. If the clay has lumps or kinks inside the piece, more points sit on one side than the other, and the average is pulled off-centre: that is the bias. The smoothest possible clay for a given size is the Gaussian, and the evenest is round.
 
 </div>
 
@@ -153,7 +157,7 @@ $$
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-You cannot see a 3-D sculpture directly, but you can shine a light from any angle and look at its shadow. Two sculptures that cast identical shadows from every angle are the same sculpture. SIGReg checks a few random shadows per step, and different ones each time.
+You cannot see the high-dimensional lump directly, but you can shine a light from any angle and look at its shadow. Two lumps that cast identical shadows from every angle are the same shape. SIGReg checks a few random shadows per step, different ones each time, and pushes each shadow toward the shadow of a perfect ball.
 
 </div>
 
@@ -198,7 +202,7 @@ The first five moments agree, yet the distribution is three spikes: a nearly col
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Checking a suspect against a description that says only "average height, average build" lets many impostors through, and adding more summary numbers still leaves gaps. Asking for higher and higher powers of the data also makes the check hypersensitive to one extreme value, like judging a crowd's height by the square of its tallest member.
+Describing each shadow by a few summary numbers (its width, its lopsidedness, how heavy its edges are) lets lumpy shapes through, like the three spikes above, which match a ball's first five numbers. Adding higher summaries closes some gaps but makes the check hypersensitive: one crumb of clay far out dominates the fourth or sixth power.
 
 </div>
 
@@ -245,7 +249,7 @@ The same calculation gives the **null level** of $$EP$$: for exact $$\mathcal N(
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-The characteristic function wraps each sample around a circle at speed $$t$$ and takes the average position. However far out a sample is, it is still one point on the circle, so it can move the average only a little. A moment, by contrast, gives a sample at 300 a weight of $$300^4$$.
+The characteristic function wraps each point of a shadow around a circle at speed $$t$$ and takes the average position. However far out a crumb of clay lands, it is still one point on the circle, so it can move the average only a little. A moment, by contrast, gives a crumb at 300 a weight of $$300^4$$.
 
 </div>
 

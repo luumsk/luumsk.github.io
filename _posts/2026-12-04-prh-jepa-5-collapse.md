@@ -15,11 +15,15 @@ math: true
 
 We check every step on small point clouds and a linear encoder trained in NumPy.
 
+**The story of this post in one paragraph.** Training asks two views of the same input to get matching embeddings. Matching is easiest when the embeddings say nothing, or say one thing many times. So the loss alone rewards collapse, either completely (one point) or partly (a few directions). Strong augmentation even causes the partial kind by itself. The LeCun group's fixes, VICReg and Barlow Twins, add rules that force the embeddings to spread out and use every dimension. Pushed to the limit, those rules are one constraint, **whitening**. Under whitening the only choice left is *which* directions to spend the dimensions on, and that is the question part 6 answers. The tension throughout is **agreement versus information**: every term in these losses either rewards the two views for agreeing or stops them from agreeing by saying nothing. And because the loss cannot show collapse, we also need a way to detect it from the embeddings.
+
 <!--more-->
 
 The sources are papers by Yann LeCun's group: Jing, Vincent, LeCun & Tian, [*Understanding Dimensional Collapse*](https://arxiv.org/abs/2110.09348), Sections 3–4; Bardes, Ponce & LeCun, [*VICReg*](https://arxiv.org/abs/2105.04906), Section 4.1; Zbontar et al., [*Barlow Twins*](https://arxiv.org/abs/2103.03230), Section 2.1; Shwartz-Ziv et al., [*An Information-Theoretic Perspective on VICReg*](https://arxiv.org/abs/2303.00633), Section 4.1; Garrido et al., [*RankMe*](https://arxiv.org/abs/2210.02885), Section 3.1; and Balestriero & LeCun, [*Proving and Improving the PRH with JEPAs*](https://arxiv.org/abs/2610.39302), Appendix A.1. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/).
 
 **Code:** every number in this post comes from [`post5_collapse.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post5_collapse.py) (NumPy and SciPy, runs in a few seconds).
+
+**One analogy for the whole post.** An embedding is a questionnaire of $$k$$ questions filled in about an input. The two views of an input are two people filling in the questionnaire about the same photo, and training rewards them for giving the same answers.
 
 ## 1. Two kinds of collapse
 
@@ -95,7 +99,7 @@ With mild noise ($$a = 0.5$$) all four directions grow, at different rates. With
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-The two views of an image must agree. If a direction carries more augmentation noise than real signal, agreeing along it is hopeless, and the cheapest way to agree is to stop listening to it.
+Suppose one question asks about something the augmentation changes, like the photo's colour, more than about the photo itself. The two people will rarely agree on it, so the cheapest way to agree is to leave that question blank for every photo. Do this for enough questions and the questionnaire has collapsed to a few.
 
 </div>
 
@@ -188,7 +192,7 @@ The first term, the **invariance term**, pushes each dimension to be perfectly c
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Two interpreters translate the same speech into 8 channels each. Channel 3 of one should match channel 3 of the other exactly (the diagonal), and channel 3 should tell you nothing about channel 5 (the off-diagonal). Then every channel carries something new.
+Barlow Twins grades the two questionnaires side by side. Answer 3 of one person should track answer 3 of the other perfectly across photos (the diagonal). Answer 3 should tell you nothing about answer 5 (the off-diagonal). Then every question carries something new.
 
 </div>
 
@@ -212,7 +216,7 @@ The same expansion over a population of positive pairs gives $$2k - 2\sum_j\lang
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Once the budget is fixed (every dimension has variance exactly 1, and no two overlap), the only thing left to choose is how the budget is spent. Matching the two views means spending it on the directions where the views agree most.
+Under whitening, every question must have answers that vary equally across photos, and no two questions may overlap. That fixes the budget. The only thing left to choose is *which* $$k$$ questions to ask, and matching the two people means asking the questions they agree on most.
 
 </div>
 
@@ -244,7 +248,7 @@ For a $$2\times2$$ correlation matrix with off-diagonal $$\rho$$, $$\log\det = \
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-The determinant is the volume of the cloud. For a fixed spread along each axis, the volume is largest when the axes are independent; any correlation squashes the cloud toward a thinner, tilted shape. Maximizing volume therefore means decorrelating and spreading.
+The determinant is the volume of the cloud of answers. For a fixed spread on each question, the volume is largest when the questions are independent; if two questions overlap, the cloud is squashed into a thinner, tilted shape. A questionnaire with more volume tells more photos apart, so maximizing volume means asking independent questions with widely spread answers.
 
 </div>
 

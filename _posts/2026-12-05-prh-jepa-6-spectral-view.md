@@ -15,11 +15,15 @@ math: true
 
 We prove this step by step (Prop. 1 of the JEPA theorem paper) and check every step on a world of six states.
 
+**The story of this post in one paragraph.** Part 5 left us with a whitened JEPA: the embedding must use all $$k$$ dimensions equally, and the only choice left is which directions to use. The loss asks each coordinate to change as little as possible between the two states of a positive pair. Draw the positive pairs as a graph on the world's states, and "changes little along edges" means "constant inside tightly linked groups, different across weak links". The best such coordinates are the top eigenvectors of the graph's random walk, a classical object called Laplacian eigenmaps. Two things follow, and they are the thread to the theorem: **the answer depends only on the graph**, not on the modality; and **it is unique up to a rotation only when the eigenvalues have a gap** at $$k$$. Part 8 builds the Platonic Representation Theorem on exactly these two facts.
+
 <!--more-->
 
 The sources are Balestriero & LeCun, [*Proving and Improving the PRH with JEPAs*](https://arxiv.org/abs/2610.39302), Section 2.1 and Appendix A.1–A.2, and Balestriero & LeCun, [*Contrastive and Non-Contrastive Self-Supervised Learning Recover Global and Local Spectral Embedding Methods*](https://arxiv.org/abs/2205.11508), Sections 3–4. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/), whose §5 (Ky Fan), §7 (weighted inner products) and §8 (Markov matrices) this post uses throughout.
 
 **Code:** every number in this post comes from [`post6_spectral.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post6_spectral.py) (NumPy and SciPy, runs in about a second).
+
+**One analogy for the whole post.** The world's states are houses in two villages joined by one road. Positive pairs are next-door neighbours. An embedding coordinate gives every house a number, and the JEPA wants numbers that neighbours agree on.
 
 ## 1. The positive-pair graph
 
@@ -148,6 +152,8 @@ and if $$\mu_k > \mu_{k+1}$$ the minimizers are exactly $$Q\,\Phi_\pi$$ for $$Q 
 
 In the paper's words: "a JEPA with second-order anti-collapse learns the top eigenvectors of the graph its positives draw, the population form of Laplacian eigenmaps, unique up to rotation when the spectrum has a gap." The predictor here is the identity, as discussed in [part 4, §5](/blog/2026/prh-jepa-4-jepa-first-principles/).
 
+**Plan of the proof.** Step 1 turns the loss into a sum of $$\langle h_j, T_\pi h_j\rangle_p$$, so minimizing it means finding the coordinates the random walk changes least. Step 2 rewrites whitening as "orthonormal and orthogonal to the constant". Step 3 applies Ky Fan to get the best value and where it is attained. Step 4 uses the gap to show the minimizer is unique up to rotation.
+
 **Step 1: rewrite the loss.** Write $$h = (h_1, \dots, h_k)$$ and expand the square coordinate by coordinate:
 
 $$
@@ -228,7 +234,7 @@ All three are minimizers, but they span different spaces ($$\phi_4$$ is orthogon
 
 <div class="box intuition" markdown="1">
 <p class="box-title">Intuition</p>
-Ask for the three most important ways a map can vary. If the third and fourth are equally important, "the third" is not well defined, and two careful map-makers can pick different ones. A gap means the top-$$k$$ list has a clear cut-off.
+Inside each village, the two outer houses are placed exactly alike. So "number the outer houses of the left village differently" and "number the outer houses of the right village differently" are equally good third coordinates. Two careful JEPAs can pick different ones, and no rotation makes them agree. A gap means the top-$$k$$ list has a clear cut-off.
 
 </div>
 
