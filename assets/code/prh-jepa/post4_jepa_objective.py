@@ -4,11 +4,12 @@ Reproduces every number in the post:
 https://luumsk.github.io/blog/2026/prh-jepa-4-jepa-first-principles/
 
 Toy one-dimensional settings for the three JEPA ingredients:
-  section 3: what the conditioning variable Delta buys the predictor;
-  section 4: the EMA target encoder of I-JEPA (momentum 0.996 -> 1);
-  section 5: L2 vs L1 predictors (conditional mean vs median), the minimum
+  section 3: L2 vs L1 predictors (conditional mean vs median), the minimum
              L1 loss as a conditional deviation, the envelope step behind
-             V-JEPA's gradient formula, and the collapsed solution.
+             V-JEPA's gradient formula, and the collapsed solution
+             (also used in section 4);
+  section 5: what the conditioning variable Delta buys the predictor;
+  section 6: the EMA target encoder of I-JEPA (momentum 0.996 -> 1).
 Requires: numpy. Runs in a few seconds.
 """
 import numpy as np
@@ -16,7 +17,7 @@ import numpy as np
 rng = np.random.default_rng(0)
 N = 200_000                                     # Monte Carlo sample size
 
-# ---------------------------------------------------------------- section 3
+# ---------------------------------------------------------------- section 5
 # Context representation s; the target at position j is y_j = a_j s + noise.
 a = np.array([1.5, 0.5, -0.5, -1.5])            # one coefficient per position
 sig = 0.5                                       # target noise std
@@ -27,16 +28,16 @@ y = a[j] * s + sig * rng.normal(size=N)
 # Without Delta: best is mean(a) s = 0, loss = mean(a^2) + sig^2.
 c_with = np.array([np.polyfit(s[j == q], y[j == q], 1)[0] for q in range(4)])
 c_without = np.polyfit(s, y, 1)[0]
-print("== section 3: conditioning variable")
+print("== section 5: conditioning variable")
 print("fitted slope per position (with Delta):", c_with.round(3))
 print("fitted slope ignoring position:", round(c_without, 3))
 print(f"L2 loss with Delta: exact {sig**2:.3f}, MC {np.mean((y - c_with[j]*s)**2):.3f}")
 print(f"L2 loss without Delta: exact {np.mean(a**2) + sig**2:.3f}, "
       f"MC {np.mean((y - c_without*s)**2):.3f}")
 
-# ---------------------------------------------------------------- section 4
+# ---------------------------------------------------------------- section 6
 m = 0.996
-print("\n== section 4: EMA target encoder")
+print("\n== section 6: EMA target encoder")
 print(f"averaging window 1/(1-m) = {1/(1-m):.0f} steps")
 print(f"half-life ln2 / -ln m = {np.log(2)/-np.log(m):.0f} steps")
 print(f"weight left on a step 250 steps ago: m^250 = {m**250:.3f}")
@@ -46,8 +47,8 @@ for t in range(1, 5001):
     theta_bar = m * theta_bar + (1 - m) * t
 print(f"online theta = 5000, EMA theta_bar = {theta_bar:.1f}, lag = {5000 - theta_bar:.1f}")
 
-# ---------------------------------------------------------------- section 5
-print("\n== section 5: L2 vs L1 predictors")
+# ---------------------------------------------------------------- section 3
+print("\n== section 3: L2 vs L1 predictors")
 s = rng.normal(size=N)                          # context representation
 eps = rng.exponential(1.0, size=N)              # skewed noise: mean 1, median ln 2
 Y = s + eps                                     # target representation
@@ -75,7 +76,7 @@ print(f"exact minima: L2 = Var(eps) = 1.000, L1 = E|eps - ln2| = ln 2 = {np.log(
 for c in (0.3, np.log(2), 1.0):
     print(f"  c = {c:.3f}: P(eps<c) - P(eps>c) = {np.mean(eps < c) - np.mean(eps > c):+.3f}")
 
-print("\n== section 5: minimum L1 loss = expected deviation of Y given e")
+print("\n== section 3: minimum L1 loss = expected deviation of Y given e")
 s1, s2 = rng.normal(size=N), rng.normal(size=N)
 Yg = s1 + s2 + 0.5 * rng.normal(size=N)         # Var Y = 2.25
 k = np.sqrt(2 / np.pi)                          # E|G| for G ~ N(0, 1)
@@ -90,7 +91,7 @@ for name, e, sd in (("collapsed (constant)", None, 1.5),      # sd(Y)
           f"MC {np.mean(np.abs(Yg - pred)):.3f}")
 print("collapsed context AND collapsed target: loss = 0.000 (trivial solution)")
 
-print("\n== section 5: envelope step")
+print("\n== section 3: envelope step")
 # Encoder e_t = s1 + t s2.  min_P L1(t) = sqrt(2/pi) * sd(Y | e_t),
 # sd^2 = 2.25 - (1 + t)^2 / (1 + t^2).  Optimal predictor P*(e) = beta* e.
 def min_l1(t):

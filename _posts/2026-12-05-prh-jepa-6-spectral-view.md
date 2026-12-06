@@ -146,7 +146,7 @@ and if $$\mu_k > \mu_{k+1}$$ the minimizers are exactly $$Q\,\Phi_\pi$$ for $$Q 
 
 </div>
 
-In the paper's words: "a JEPA with second-order anti-collapse learns the top eigenvectors of the graph its positives draw, the population form of Laplacian eigenmaps, unique up to rotation when the spectrum has a gap." The predictor here is the identity, as discussed in [part 4, §3](/blog/2026/prh-jepa-4-jepa-first-principles/).
+In the paper's words: "a JEPA with second-order anti-collapse learns the top eigenvectors of the graph its positives draw, the population form of Laplacian eigenmaps, unique up to rotation when the spectrum has a gap." The predictor here is the identity, as discussed in [part 4, §5](/blog/2026/prh-jepa-4-jepa-first-principles/).
 
 **Step 1: rewrite the loss.** Write $$h = (h_1, \dots, h_k)$$ and expand the square coordinate by coordinate:
 

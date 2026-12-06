@@ -250,7 +250,7 @@ The determinant is the volume of the cloud. For a fixed spread along each axis, 
 
 ## 7. EMA and stop-gradient: the heuristic route
 
-I-JEPA and V-JEPA ([part 4, §4–5](/blog/2026/prh-jepa-4-jepa-first-principles/)) use no variance or covariance term. They rely on a predictor, a stop-gradient, and a target encoder that is a moving average of the context encoder. V-JEPA's justification is a hypothesis: the EMA keeps "the predictor ... close to optimal, thereby preventing collapse" (Sec. 3.1). I-JEPA reports that the EMA target "has proven essential" (Sec. 3). Neither paper proves that collapse cannot happen.
+I-JEPA and V-JEPA ([part 4, §6](/blog/2026/prh-jepa-4-jepa-first-principles/)) use no variance or covariance term. They rely on a predictor, a stop-gradient, and a target encoder that is a moving average of the context encoder. V-JEPA's justification is a hypothesis: the EMA keeps "the predictor ... close to optimal, thereby preventing collapse" (Sec. 3.1). I-JEPA reports that the EMA target "has proven essential" (Sec. 3). Neither paper proves that collapse cannot happen.
 
 LeJEPA (part 7) is the group's answer to this: it is "heuristics-free, e.g., no stop-gradient, no teacher–student, no hyper-parameter schedulers" (abstract), and replaces them with a regularizer on the whole distribution of the embeddings.
 
