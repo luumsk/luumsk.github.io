@@ -276,4 +276,4 @@ The limits below are the paper's own, stated next to the results. Each one is a 
 
 </div>
 
-Next: Post 9, "Good views, bad views, and next-token prediction", bounds the misalignment when positives differ, and shows which views make an encoder spend its dimensions on a nuisance such as the scanner.
+Next: [Good views, bad views, and next-token prediction](/blog/2026/prh-jepa-9-good-bad-views/) bounds the misalignment when positives differ, and shows which views make an encoder spend its dimensions on a nuisance such as the scanner.
