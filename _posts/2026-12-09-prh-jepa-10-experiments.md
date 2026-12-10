@@ -244,4 +244,4 @@ Here bad views and next-token prediction do **not** sit together. The bad-view J
 
 </div>
 
-Next: Post 11, "Scope: what the theorem covers", collects every limit the paper states, and what would have to be proved or measured to remove each one.
+Next: [Scope: what the theorem covers](/blog/2026/prh-jepa-11-scope/) collects every limit the paper states, and what would have to be proved or measured to remove each one.
