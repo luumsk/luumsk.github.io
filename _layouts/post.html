@@ -15,7 +15,7 @@
       <div class="byline">
         <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
         <span>·</span>
-        <span>{{ content | number_of_words | divided_by: 200 | plus: 1 }} min read</span>
+        <span>{% if page.read_time %}{{ page.read_time }}{% else %}{{ content | number_of_words | divided_by: 200 | plus: 1 }}{% endif %} min read</span>
         {% for tag in page.tags %}<span class="chip outline">{{ tag }}</span>{% endfor %}
       </div>
       <div class="prose">
