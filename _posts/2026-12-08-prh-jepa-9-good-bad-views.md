@@ -295,4 +295,4 @@ Stretch a map along one axis and squeeze it along another, then change the legen
 
 </div>
 
-Next: Post 10, "The experiments behind the theorem", reads the paper's results with the checklist of part 3: which theorem each experiment tests, and how closely it matches the theorem's assumptions.
+Next: [The experiments behind the theorem](/blog/2026/prh-jepa-10-experiments/) reads the paper's results with the checklist of part 3: which theorem each experiment tests, and how closely it matches the theorem's assumptions.
