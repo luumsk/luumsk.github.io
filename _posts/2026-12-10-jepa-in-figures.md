@@ -221,57 +221,135 @@ Simpler variants exist: no predictor at all (the two representations must be equ
 
 Training must give the energy the right shape: **low on training pairs, higher everywhere else**. Pushing the energy of training pairs down is easy. The hard part is keeping it up elsewhere. Otherwise the energy landscape **collapses**: it becomes "flat", the same low energy for every $$y$$.
 
-Take one $$x$$, the car before the fork, and look at the energy of three possible $$y$$: the left branch, the right branch, and the car in the grass. A healthy JEPA gives low energy to the branches and high energy to the grass. A collapsed JEPA gives low energy to all three. There are two ways to get there:
+Take one $$x$$, the car before the fork, and look at the energy of three possible $$y$$: the left branch, the right branch, and the car in the grass. A healthy JEPA gives low energy to the branches and high energy to the grass. A collapsed JEPA gives low energy to all three. The energy alone looks the same for every kind of collapse. The difference is *which part breaks*: the encoders (the representations carry too little) or the latent $$z$$ (it carries too much). To see it, look inside, at where the three $$y$$ land in the space of $$s_y$$ and where the predictions land:
 
 <figure>
-<svg viewBox="0 0 760 270" role="img" aria-label="Energy over the possible y for one x, the car before the fork. (a) Healthy: low energy at the left and right branches, high for the car in the grass. (b) Collapse of the representations: the encoders output a constant, so the energy is low for every y. (c) Collapse through the latent: z is as large as s_y, the predictor copies the answer from z, and the energy is again low for every y." style="width:100%;height:auto;color:var(--text);font:13px system-ui,sans-serif">
-  <text x="135.0" y="18" text-anchor="middle" font-weight="600" fill="currentColor">(a) healthy</text>
-  <g text-anchor="middle" font-size="11" style="fill:var(--text-2)"><text x="135.0" y="36">low only where the car</text><text x="135.0" y="52">can really go</text></g>
-  <path d="M30 64 V188 H240" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
-  <g font-size="10" style="fill:var(--text-2)" text-anchor="end"><text x="26" y="76">high</text><text x="26" y="134.0" font-weight="600" fill="currentColor">E</text><text x="26" y="188">low</text></g>
-  <path d="M30.0 89.4 L31.1 89.4 L32.1 89.5 L33.1 89.5 L34.2 89.5 L35.2 89.6 L36.3 89.7 L37.4 89.8 L38.4 89.9 L39.5 90.1 L40.5 90.4 L41.5 90.7 L42.6 91.1 L43.6 91.7 L44.7 92.4 L45.8 93.3 L46.8 94.4 L47.9 95.8 L48.9 97.5 L50.0 99.4 L51.0 101.8 L52.0 104.5 L53.1 107.6 L54.2 111.2 L55.2 115.2 L56.2 119.6 L57.3 124.4 L58.4 129.6 L59.4 135.0 L60.5 140.7 L61.5 146.5 L62.5 152.3 L63.6 158.0 L64.7 163.5 L65.7 168.6 L66.8 173.1 L67.8 177.1 L68.8 180.3 L69.9 182.6 L71.0 184.0 L72.0 184.5 L73.0 184.0 L74.1 182.6 L75.2 180.3 L76.2 177.1 L77.2 173.1 L78.3 168.6 L79.3 163.5 L80.4 158.0 L81.4 152.3 L82.5 146.5 L83.6 140.7 L84.6 135.0 L85.7 129.6 L86.7 124.4 L87.8 119.6 L88.8 115.2 L89.8 111.2 L90.9 107.6 L91.9 104.5 L93.0 101.8 L94.0 99.4 L95.1 97.5 L96.2 95.8 L97.2 94.4 L98.2 93.3 L99.3 92.4 L100.4 91.7 L101.4 91.1 L102.4 90.7 L103.5 90.4 L104.5 90.1 L105.6 89.9 L106.6 89.8 L107.7 89.7 L108.8 89.6 L109.8 89.5 L110.9 89.5 L111.9 89.5 L113.0 89.4 L114.0 89.4 L115.1 89.4 L116.1 89.4 L117.1 89.4 L118.2 89.4 L119.2 89.4 L120.3 89.4 L121.3 89.4 L122.4 89.4 L123.5 89.4 L124.5 89.4 L125.5 89.4 L126.6 89.4 L127.7 89.4 L128.7 89.4 L129.8 89.4 L130.8 89.4 L131.8 89.4 L132.9 89.4 L133.9 89.4 L135.0 89.4 L136.1 89.4 L137.1 89.4 L138.2 89.4 L139.2 89.4 L140.2 89.4 L141.3 89.4 L142.4 89.4 L143.4 89.4 L144.4 89.4 L145.5 89.4 L146.6 89.4 L147.6 89.4 L148.6 89.4 L149.7 89.4 L150.8 89.4 L151.8 89.4 L152.8 89.4 L153.9 89.4 L154.9 89.4 L156.0 89.4 L157.1 89.4 L158.1 89.5 L159.2 89.5 L160.2 89.5 L161.2 89.6 L162.3 89.7 L163.3 89.8 L164.4 89.9 L165.5 90.1 L166.5 90.4 L167.6 90.7 L168.6 91.1 L169.7 91.7 L170.7 92.4 L171.8 93.3 L172.8 94.4 L173.9 95.8 L174.9 97.5 L175.9 99.4 L177.0 101.8 L178.0 104.5 L179.1 107.6 L180.2 111.2 L181.2 115.2 L182.2 119.6 L183.3 124.4 L184.3 129.6 L185.4 135.0 L186.4 140.7 L187.5 146.5 L188.6 152.3 L189.6 158.0 L190.7 163.5 L191.7 168.6 L192.8 173.1 L193.8 177.1 L194.8 180.3 L195.9 182.6 L197.0 184.0 L198.0 184.5 L199.1 184.0 L200.1 182.6 L201.1 180.3 L202.2 177.1 L203.2 173.1 L204.3 168.6 L205.3 163.5 L206.4 158.0 L207.4 152.3 L208.5 146.5 L209.5 140.7 L210.6 135.0 L211.7 129.6 L212.7 124.4 L213.8 119.6 L214.8 115.2 L215.8 111.2 L216.9 107.6 L218.0 104.5 L219.0 101.8 L220.1 99.4 L221.1 97.5 L222.2 95.8 L223.2 94.4 L224.2 93.3 L225.3 92.4 L226.4 91.7 L227.4 91.1 L228.4 90.7 L229.5 90.4 L230.5 90.1 L231.6 89.9 L232.7 89.8 L233.7 89.7 L234.8 89.6 L235.8 89.5 L236.8 89.5 L237.9 89.5 L238.9 89.4 L240.0 89.4" fill="none" style="stroke:var(--primary)" stroke-width="2.4"/>
-  <circle cx="72.0" cy="177.5" r="4.5" style="fill:var(--demo-tp, #1f6fd1)"><title>left: energy low</title></circle>
-  <text x="72.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">left</text>
-  <circle cx="135.0" cy="82.4" r="4.5" style="fill:var(--pink)"><title>grass: energy high</title></circle>
-  <text x="135.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">grass</text>
-  <circle cx="198.0" cy="177.5" r="4.5" style="fill:var(--demo-tp, #1f6fd1)"><title>right: energy low</title></circle>
-  <text x="198.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">right</text>
-  <text x="135.0" y="232" text-anchor="middle" font-size="12" style="fill:var(--text-2)" font-weight="600">grass: high energy, rejected</text>
-  <text x="135.0" y="250" text-anchor="middle" font-size="11" style="fill:var(--text-2)">the energy carries information</text>
-  <text x="390.0" y="18" text-anchor="middle" font-weight="600" fill="currentColor">(b) representations collapse</text>
-  <g text-anchor="middle" font-size="11" style="fill:var(--text-2)"><text x="390.0" y="36">the encoders output a constant:</text><text x="390.0" y="52">every y looks the same</text></g>
-  <path d="M285 64 V188 H495" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
-  <g font-size="10" style="fill:var(--text-2)" text-anchor="end"><text x="281" y="76">high</text><text x="281" y="134.0" font-weight="600" fill="currentColor">E</text><text x="281" y="188">low</text></g>
-  <path d="M285.0 184.5 L286.1 184.5 L287.1 184.5 L288.1 184.5 L289.2 184.5 L290.2 184.5 L291.3 184.5 L292.4 184.5 L293.4 184.5 L294.4 184.5 L295.5 184.5 L296.6 184.5 L297.6 184.5 L298.6 184.5 L299.7 184.5 L300.8 184.5 L301.8 184.5 L302.9 184.5 L303.9 184.5 L304.9 184.5 L306.0 184.5 L307.1 184.5 L308.1 184.5 L309.1 184.5 L310.2 184.5 L311.2 184.5 L312.3 184.5 L313.4 184.5 L314.4 184.5 L315.4 184.5 L316.5 184.5 L317.6 184.5 L318.6 184.5 L319.6 184.5 L320.7 184.5 L321.8 184.5 L322.8 184.5 L323.9 184.5 L324.9 184.5 L325.9 184.5 L327.0 184.5 L328.1 184.5 L329.1 184.5 L330.1 184.5 L331.2 184.5 L332.2 184.5 L333.3 184.5 L334.4 184.5 L335.4 184.5 L336.4 184.5 L337.5 184.5 L338.6 184.5 L339.6 184.5 L340.6 184.5 L341.7 184.5 L342.8 184.5 L343.8 184.5 L344.9 184.5 L345.9 184.5 L346.9 184.5 L348.0 184.5 L349.1 184.5 L350.1 184.5 L351.1 184.5 L352.2 184.5 L353.2 184.5 L354.3 184.5 L355.4 184.5 L356.4 184.5 L357.4 184.5 L358.5 184.5 L359.6 184.5 L360.6 184.5 L361.6 184.5 L362.7 184.5 L363.8 184.5 L364.8 184.5 L365.9 184.5 L366.9 184.5 L367.9 184.5 L369.0 184.5 L370.1 184.5 L371.1 184.5 L372.1 184.5 L373.2 184.5 L374.2 184.5 L375.3 184.5 L376.4 184.5 L377.4 184.5 L378.4 184.5 L379.5 184.5 L380.6 184.5 L381.6 184.5 L382.6 184.5 L383.7 184.5 L384.8 184.5 L385.8 184.5 L386.9 184.5 L387.9 184.5 L388.9 184.5 L390.0 184.5 L391.1 184.5 L392.1 184.5 L393.1 184.5 L394.2 184.5 L395.2 184.5 L396.3 184.5 L397.4 184.5 L398.4 184.5 L399.4 184.5 L400.5 184.5 L401.6 184.5 L402.6 184.5 L403.6 184.5 L404.7 184.5 L405.8 184.5 L406.8 184.5 L407.9 184.5 L408.9 184.5 L409.9 184.5 L411.0 184.5 L412.1 184.5 L413.1 184.5 L414.1 184.5 L415.2 184.5 L416.2 184.5 L417.3 184.5 L418.4 184.5 L419.4 184.5 L420.5 184.5 L421.5 184.5 L422.6 184.5 L423.6 184.5 L424.6 184.5 L425.7 184.5 L426.8 184.5 L427.8 184.5 L428.9 184.5 L429.9 184.5 L430.9 184.5 L432.0 184.5 L433.0 184.5 L434.1 184.5 L435.1 184.5 L436.2 184.5 L437.2 184.5 L438.3 184.5 L439.4 184.5 L440.4 184.5 L441.4 184.5 L442.5 184.5 L443.6 184.5 L444.6 184.5 L445.6 184.5 L446.7 184.5 L447.8 184.5 L448.8 184.5 L449.9 184.5 L450.9 184.5 L452.0 184.5 L453.0 184.5 L454.1 184.5 L455.1 184.5 L456.1 184.5 L457.2 184.5 L458.2 184.5 L459.3 184.5 L460.4 184.5 L461.4 184.5 L462.4 184.5 L463.5 184.5 L464.5 184.5 L465.6 184.5 L466.6 184.5 L467.7 184.5 L468.8 184.5 L469.8 184.5 L470.9 184.5 L471.9 184.5 L473.0 184.5 L474.0 184.5 L475.1 184.5 L476.1 184.5 L477.1 184.5 L478.2 184.5 L479.2 184.5 L480.3 184.5 L481.4 184.5 L482.4 184.5 L483.4 184.5 L484.5 184.5 L485.5 184.5 L486.6 184.5 L487.6 184.5 L488.7 184.5 L489.8 184.5 L490.8 184.5 L491.9 184.5 L492.9 184.5 L493.9 184.5 L495.0 184.5" fill="none" style="stroke:var(--pink)" stroke-width="2.4"/>
-  <circle cx="327.0" cy="177.5" r="4.5" style="fill:var(--demo-tp, #1f6fd1)"><title>left: energy low</title></circle>
-  <text x="327.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">left</text>
-  <circle cx="390.0" cy="177.5" r="4.5" style="fill:var(--pink)"><title>grass: energy low</title></circle>
-  <text x="390.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">grass</text>
-  <circle cx="453.0" cy="177.5" r="4.5" style="fill:var(--demo-tp, #1f6fd1)"><title>right: energy low</title></circle>
-  <text x="453.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">right</text>
-  <text x="390.0" y="232" text-anchor="middle" font-size="12" style="fill:var(--pink-num)" font-weight="600">grass: low energy, accepted</text>
-  <text x="390.0" y="250" text-anchor="middle" font-size="11" style="fill:var(--text-2)">zero error for every y</text>
-  <text x="645.0" y="18" text-anchor="middle" font-weight="600" fill="currentColor">(c) collapse through z</text>
-  <g text-anchor="middle" font-size="11" style="fill:var(--text-2)"><text x="645.0" y="36">z can hold as much as s<tspan baseline-shift="sub" font-size="8">y</tspan>, so the</text><text x="645.0" y="52">predictor copies the answer from z</text></g>
-  <path d="M540 64 V188 H750" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
-  <g font-size="10" style="fill:var(--text-2)" text-anchor="end"><text x="536" y="76">high</text><text x="536" y="134.0" font-weight="600" fill="currentColor">E</text><text x="536" y="188">low</text></g>
-  <path d="M540.0 184.5 L541.0 184.5 L542.1 184.5 L543.1 184.5 L544.2 184.5 L545.2 184.5 L546.3 184.5 L547.4 184.5 L548.4 184.5 L549.5 184.5 L550.5 184.5 L551.5 184.5 L552.6 184.5 L553.6 184.5 L554.7 184.5 L555.8 184.5 L556.8 184.5 L557.9 184.5 L558.9 184.5 L560.0 184.5 L561.0 184.5 L562.0 184.5 L563.1 184.5 L564.1 184.5 L565.2 184.5 L566.2 184.5 L567.3 184.5 L568.4 184.5 L569.4 184.5 L570.5 184.5 L571.5 184.5 L572.5 184.5 L573.6 184.5 L574.6 184.5 L575.7 184.5 L576.8 184.5 L577.8 184.5 L578.9 184.5 L579.9 184.5 L581.0 184.5 L582.0 184.5 L583.0 184.5 L584.1 184.5 L585.1 184.5 L586.2 184.5 L587.2 184.5 L588.3 184.5 L589.4 184.5 L590.4 184.5 L591.5 184.5 L592.5 184.5 L593.5 184.5 L594.6 184.5 L595.6 184.5 L596.7 184.5 L597.8 184.5 L598.8 184.5 L599.9 184.5 L600.9 184.5 L602.0 184.5 L603.0 184.5 L604.0 184.5 L605.1 184.5 L606.1 184.5 L607.2 184.5 L608.2 184.5 L609.3 184.5 L610.4 184.5 L611.4 184.5 L612.5 184.5 L613.5 184.5 L614.5 184.5 L615.6 184.5 L616.6 184.5 L617.7 184.5 L618.8 184.5 L619.8 184.5 L620.9 184.5 L621.9 184.5 L623.0 184.5 L624.0 184.5 L625.0 184.5 L626.1 184.5 L627.1 184.5 L628.2 184.5 L629.2 184.5 L630.3 184.5 L631.4 184.5 L632.4 184.5 L633.5 184.5 L634.5 184.5 L635.5 184.5 L636.6 184.5 L637.6 184.5 L638.7 184.5 L639.8 184.5 L640.8 184.5 L641.9 184.5 L642.9 184.5 L644.0 184.5 L645.0 184.5 L646.0 184.5 L647.1 184.5 L648.1 184.5 L649.2 184.5 L650.2 184.5 L651.3 184.5 L652.4 184.5 L653.4 184.5 L654.5 184.5 L655.5 184.5 L656.5 184.5 L657.6 184.5 L658.6 184.5 L659.7 184.5 L660.8 184.5 L661.8 184.5 L662.9 184.5 L663.9 184.5 L665.0 184.5 L666.0 184.5 L667.0 184.5 L668.1 184.5 L669.1 184.5 L670.2 184.5 L671.2 184.5 L672.3 184.5 L673.4 184.5 L674.4 184.5 L675.5 184.5 L676.5 184.5 L677.5 184.5 L678.6 184.5 L679.6 184.5 L680.7 184.5 L681.8 184.5 L682.8 184.5 L683.9 184.5 L684.9 184.5 L686.0 184.5 L687.0 184.5 L688.0 184.5 L689.1 184.5 L690.1 184.5 L691.2 184.5 L692.2 184.5 L693.3 184.5 L694.4 184.5 L695.4 184.5 L696.5 184.5 L697.5 184.5 L698.5 184.5 L699.6 184.5 L700.6 184.5 L701.7 184.5 L702.8 184.5 L703.8 184.5 L704.9 184.5 L705.9 184.5 L707.0 184.5 L708.0 184.5 L709.0 184.5 L710.1 184.5 L711.1 184.5 L712.2 184.5 L713.2 184.5 L714.3 184.5 L715.4 184.5 L716.4 184.5 L717.5 184.5 L718.5 184.5 L719.5 184.5 L720.6 184.5 L721.6 184.5 L722.7 184.5 L723.8 184.5 L724.8 184.5 L725.9 184.5 L726.9 184.5 L728.0 184.5 L729.0 184.5 L730.0 184.5 L731.1 184.5 L732.1 184.5 L733.2 184.5 L734.2 184.5 L735.3 184.5 L736.4 184.5 L737.4 184.5 L738.5 184.5 L739.5 184.5 L740.5 184.5 L741.6 184.5 L742.6 184.5 L743.7 184.5 L744.8 184.5 L745.8 184.5 L746.9 184.5 L747.9 184.5 L749.0 184.5 L750.0 184.5" fill="none" style="stroke:var(--pink)" stroke-width="2.4"/>
-  <circle cx="582.0" cy="177.5" r="4.5" style="fill:var(--demo-tp, #1f6fd1)"><title>left: energy low</title></circle>
-  <text x="582.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">left</text>
-  <circle cx="645.0" cy="177.5" r="4.5" style="fill:var(--pink)"><title>grass: energy low</title></circle>
-  <text x="645.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">grass</text>
-  <circle cx="708.0" cy="177.5" r="4.5" style="fill:var(--demo-tp, #1f6fd1)"><title>right: energy low</title></circle>
-  <text x="708.0" y="204" text-anchor="middle" font-size="11" fill="currentColor">right</text>
-  <text x="645.0" y="232" text-anchor="middle" font-size="12" style="fill:var(--pink-num)" font-weight="600">grass: low energy, accepted</text>
-  <text x="645.0" y="250" text-anchor="middle" font-size="11" style="fill:var(--text-2)">zero error for every y</text>
+<svg viewBox="0 0 760 660" role="img" aria-label="Energy for one x, the car before the fork, and three candidate y: left branch, right branch, car in the grass. Each panel shows where the three y land in the space of s_y, where the predictions land, and the resulting energies. (a) Healthy: predictions at the two branches, grass far away, so grass gets high energy. (b) Complete collapse: all three y map to the same s_y, so all energies are zero. (c) Dimensional collapse: s_y uses one direction only, grass lands next to left, so grass gets low energy. (d) Collapse through z: s_y is fine, but the predictions for all z cover the whole space, so all energies are zero." style="width:100%;height:auto;color:var(--text);font:13px system-ui,sans-serif">
+  <g transform="translate(0 0)">
+  <rect x="0" y="0" width="372" height="300" rx="10" style="fill:var(--surface-2)"/>
+  <text x="186.0" y="22" text-anchor="middle" font-weight="600" fill="currentColor">(a) healthy</text>
+  <g text-anchor="middle" font-size="11" style="fill:var(--text-2)"><text x="186.0" y="40" >predictions sit at the two branches;</text><text x="186.0" y="55" >grass is far from both</text></g>
+  <rect x="16" y="74" width="150" height="150" rx="6" style="fill:var(--bg)" stroke="currentColor" stroke-opacity="0.25"/>
+  <path d="M91 185 L62 126" fill="none" stroke="currentColor" stroke-opacity="0.6" stroke-dasharray="2 3"/><text x="63" y="162" font-size="11" font-weight="600" fill="currentColor">E</text>
+  <text x="91.0" y="240" text-anchor="middle" font-size="11" style="fill:var(--text-2)">space of s<tspan baseline-shift="sub" font-size="8">y</tspan></text>
+  <circle cx="54" cy="116" r="12" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="3 2.5"/>
+  <circle cx="128" cy="116" r="12" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="3 2.5"/>
+  <circle cx="54" cy="116" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <text x="54" y="98" text-anchor="middle" font-size="10.5" fill="currentColor">left</text>
+  <circle cx="128" cy="116" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <text x="128" y="98" text-anchor="middle" font-size="10.5" fill="currentColor">right</text>
+  <circle cx="91" cy="192" r="5" style="fill:var(--pink)"/>
+  <text x="91" y="216" text-anchor="middle" font-size="10.5" fill="currentColor">grass</text>
+  <path d="M200 84 V206 H364" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
+  <g font-size="10" style="fill:var(--text-2)" text-anchor="end"><text x="196" y="90" >high</text><text x="196" y="152.0" font-weight="600" fill="currentColor">E</text><text x="196" y="206" >low</text></g>
+  <rect x="208" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>left: energy low</title></rect>
+  <text x="222" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="222" y="221" text-anchor="middle" font-size="11" fill="currentColor">left</text>
+  <rect x="266" y="107.4" width="28" height="98.6" rx="2" style="fill:var(--pink)"><title>grass: energy high</title></rect>
+  <text x="280" y="221" text-anchor="middle" font-size="11" fill="currentColor">grass</text>
+  <rect x="324" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>right: energy low</title></rect>
+  <text x="338" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="338" y="221" text-anchor="middle" font-size="11" fill="currentColor">right</text>
+  <text x="186.0" y="262" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--text-2)">grass: high energy, rejected</text>
+  <text x="186.0" y="280" text-anchor="middle" font-size="11" style="fill:var(--text-2)">the energy carries information</text>
+  </g>
+  <g transform="translate(388 0)">
+  <rect x="0" y="0" width="372" height="300" rx="10" style="fill:var(--surface-2)"/>
+  <text x="186.0" y="22" text-anchor="middle" font-weight="600" fill="currentColor">(b) complete collapse</text>
+  <g text-anchor="middle" font-size="11" style="fill:var(--text-2)"><text x="186.0" y="40" >the encoders map every input</text><text x="186.0" y="55" >to the same vector</text></g>
+  <rect x="16" y="74" width="150" height="150" rx="6" style="fill:var(--bg)" stroke="currentColor" stroke-opacity="0.25"/>
+  <text x="91" y="178" text-anchor="middle" font-size="10.5" fill="currentColor">left = right = grass</text>
+  <text x="91.0" y="240" text-anchor="middle" font-size="11" style="fill:var(--text-2)">space of s<tspan baseline-shift="sub" font-size="8">y</tspan></text>
+  <circle cx="91" cy="149" r="12" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="3 2.5"/>
+  <circle cx="89" cy="149" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <circle cx="93" cy="149" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <circle cx="91" cy="149" r="5" style="fill:var(--pink)"/>
+  <path d="M200 84 V206 H364" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
+  <g font-size="10" style="fill:var(--text-2)" text-anchor="end"><text x="196" y="90" >high</text><text x="196" y="152.0" font-weight="600" fill="currentColor">E</text><text x="196" y="206" >low</text></g>
+  <rect x="208" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>left: energy low</title></rect>
+  <text x="222" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="222" y="221" text-anchor="middle" font-size="11" fill="currentColor">left</text>
+  <rect x="266" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--pink)"><title>grass: energy low</title></rect>
+  <text x="280" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="280" y="221" text-anchor="middle" font-size="11" fill="currentColor">grass</text>
+  <rect x="324" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>right: energy low</title></rect>
+  <text x="338" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="338" y="221" text-anchor="middle" font-size="11" fill="currentColor">right</text>
+  <text x="186.0" y="262" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--pink-num)">grass: low energy, accepted</text>
+  <text x="186.0" y="280" text-anchor="middle" font-size="11" style="fill:var(--text-2)">all three y have the same s<tspan baseline-shift="sub" font-size="8">y</tspan></text>
+  </g>
+  <g transform="translate(0 316)">
+  <rect x="0" y="0" width="372" height="300" rx="10" style="fill:var(--surface-2)"/>
+  <text x="186.0" y="22" text-anchor="middle" font-weight="600" fill="currentColor">(c) dimensional collapse</text>
+  <g text-anchor="middle" font-size="11" style="fill:var(--text-2)"><text x="186.0" y="40" >the encoders use only one direction:</text><text x="186.0" y="55" >grass and left get almost the same s<tspan baseline-shift="sub" font-size="8">y</tspan></text></g>
+  <rect x="16" y="74" width="150" height="150" rx="6" style="fill:var(--bg)" stroke="currentColor" stroke-opacity="0.25"/>
+  <path d="M24 149 H158" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/><text x="91" y="202" text-anchor="middle" font-size="10" style="fill:var(--text-2)">the one direction used</text>
+  <text x="91.0" y="240" text-anchor="middle" font-size="11" style="fill:var(--text-2)">space of s<tspan baseline-shift="sub" font-size="8">y</tspan></text>
+  <circle cx="53" cy="149" r="12" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="3 2.5"/>
+  <circle cx="128" cy="149" r="12" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="3 2.5"/>
+  <circle cx="50" cy="149" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <text x="50" y="129" text-anchor="middle" font-size="10.5" fill="currentColor">left</text>
+  <circle cx="62" cy="149" r="5" style="fill:var(--pink)"/>
+  <text x="62" y="175" text-anchor="middle" font-size="10.5" fill="currentColor">grass</text>
+  <circle cx="128" cy="149" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <text x="128" y="129" text-anchor="middle" font-size="10.5" fill="currentColor">right</text>
+  <path d="M200 84 V206 H364" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
+  <g font-size="10" style="fill:var(--text-2)" text-anchor="end"><text x="196" y="90" >high</text><text x="196" y="152.0" font-weight="600" fill="currentColor">E</text><text x="196" y="206" >low</text></g>
+  <rect x="208" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>left: energy low</title></rect>
+  <text x="222" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="222" y="221" text-anchor="middle" font-size="11" fill="currentColor">left</text>
+  <rect x="266" y="199.0" width="28" height="7.0" rx="2" style="fill:var(--pink)"><title>grass: energy low</title></rect>
+  <text x="280" y="194.04" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="280" y="221" text-anchor="middle" font-size="11" fill="currentColor">grass</text>
+  <rect x="324" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>right: energy low</title></rect>
+  <text x="338" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="338" y="221" text-anchor="middle" font-size="11" fill="currentColor">right</text>
+  <text x="186.0" y="262" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--pink-num)">grass: low energy, accepted</text>
+  <text x="186.0" y="280" text-anchor="middle" font-size="11" style="fill:var(--text-2)">the feature “off the road” was lost</text>
+  </g>
+  <g transform="translate(388 316)">
+  <rect x="0" y="0" width="372" height="300" rx="10" style="fill:var(--surface-2)"/>
+  <text x="186.0" y="22" text-anchor="middle" font-weight="600" fill="currentColor">(d) collapse through z</text>
+  <g text-anchor="middle" font-size="11" style="fill:var(--text-2)"><text x="186.0" y="40" >s<tspan baseline-shift="sub" font-size="8">y</tspan> is fine, but z can say anything:</text><text x="186.0" y="55" >some z always makes the prediction fit</text></g>
+  <rect x="16" y="74" width="150" height="150" rx="6" style="fill:var(--bg)" stroke="currentColor" stroke-opacity="0.25"/>
+  <rect x="20" y="78" width="142" height="142" rx="4" style="fill:var(--primary-tonal);stroke:var(--primary)" stroke-width="2" stroke-dasharray="3 2.5"/><text x="91" y="156" text-anchor="middle" font-size="10" style="fill:var(--primary)">Pred(s<tspan baseline-shift="sub" font-size="8">x</tspan>, z) for all z</text>
+  <text x="91.0" y="240" text-anchor="middle" font-size="11" style="fill:var(--text-2)">space of s<tspan baseline-shift="sub" font-size="8">y</tspan></text>
+  <circle cx="54" cy="116" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <text x="54" y="98" text-anchor="middle" font-size="10.5" fill="currentColor">left</text>
+  <circle cx="128" cy="116" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <text x="128" y="98" text-anchor="middle" font-size="10.5" fill="currentColor">right</text>
+  <circle cx="91" cy="192" r="5" style="fill:var(--pink)"/>
+  <text x="91" y="216" text-anchor="middle" font-size="10.5" fill="currentColor">grass</text>
+  <path d="M200 84 V206 H364" fill="none" stroke="currentColor" stroke-opacity="0.5"/>
+  <g font-size="10" style="fill:var(--text-2)" text-anchor="end"><text x="196" y="90" >high</text><text x="196" y="152.0" font-weight="600" fill="currentColor">E</text><text x="196" y="206" >low</text></g>
+  <rect x="208" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>left: energy low</title></rect>
+  <text x="222" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="222" y="221" text-anchor="middle" font-size="11" fill="currentColor">left</text>
+  <rect x="266" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--pink)"><title>grass: energy low</title></rect>
+  <text x="280" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="280" y="221" text-anchor="middle" font-size="11" fill="currentColor">grass</text>
+  <rect x="324" y="203.0" width="28" height="3.0" rx="2" style="fill:var(--demo-tp, #1f6fd1)"><title>right: energy low</title></rect>
+  <text x="338" y="198" text-anchor="middle" font-size="10" style="fill:var(--text-2)">≈0</text>
+  <text x="338" y="221" text-anchor="middle" font-size="11" fill="currentColor">right</text>
+  <text x="186.0" y="262" text-anchor="middle" font-size="12" font-weight="600" style="fill:var(--pink-num)">grass: low energy, accepted</text>
+  <text x="186.0" y="280" text-anchor="middle" font-size="11" style="fill:var(--text-2)">predictions cover the whole space</text>
+  </g>
+  <circle cx="40" cy="642" r="5" style="fill:var(--demo-tp, #1f6fd1)"/>
+  <circle cx="54" cy="642" r="5" style="fill:var(--pink)"/>
+  <text x="66" y="646" font-size="11.5" fill="currentColor">s<tspan baseline-shift="sub" font-size="8">y</tspan> of a candidate y</text>
+  <circle cx="245" cy="642" r="9" fill="none" style="stroke:var(--primary)" stroke-width="2" stroke-dasharray="3 2.5"/>
+  <text x="262" y="646" font-size="11.5" fill="currentColor">a prediction Pred(s<tspan baseline-shift="sub" font-size="8">x</tspan>, z)</text>
+  <rect x="460" y="633" width="12" height="14" rx="2" style="fill:var(--text-2)"/>
+  <text x="480" y="646" font-size="11.5" fill="currentColor">energy E = distance to the nearest prediction</text>
 </svg>
-<figcaption>Energy for one x over the possible y. (a) Low only at the two branches. (b) The encoders ignore their inputs, so s<sub>x</sub> and s<sub>y</sub> are the same for every input and the prediction is always right. (c) The latent z holds enough to describe any s<sub>y</sub>; the predictor ignores s<sub>x</sub> and reads the answer from z. In (b) and (c) the error is zero for every y, so the energy no longer tells good pairs from bad ones.</figcaption>
+<figcaption>Energy for one x, the car before the fork, and three candidate y. The square is the space of s<sub>y</sub>; the energy of a y is its distance to the nearest prediction. (a) The predictions sit at the two branches and grass is far away. (b) The encoders give every input the same vector, so every y is predicted perfectly. (c) The encoders keep only one direction; grass and left differ only in a lost direction, so they land together. (d) The representations are fine, but z is so rich that the set of predictions covers the whole space. In (b) and (c) the encoders are broken; in (d) the latent is. The energy looks the same in all three: low for every y.</figcaption>
 </figure>
 
 | collapse | what happens | prevented by |
 |---|---|---|
-| informational collapse of the representations | $$s_x$$, $$s_y$$ constant or weakly informative | maximizing the information in $$s_x$$ and $$s_y$$ |
-| collapse through the latent | the predictor ignores $$s_x$$ and copies $$z$$ | limiting the information in $$z$$: make it "discrete, low-dimensional, sparse, or noisy" |
+| informational collapse of the representations, complete (b) | $$s_x$$, $$s_y$$ constant: the same vector for every input | maximizing the information in $$s_x$$ and $$s_y$$ |
+| informational collapse of the representations, dimensional (c) | $$s_x$$, $$s_y$$ weakly informative: they vary along only a few directions | maximizing the information in $$s_x$$ and $$s_y$$ |
+| collapse through the latent (d) | the predictor ignores $$s_x$$ and copies $$z$$ | limiting the information in $$z$$: make it "discrete, low-dimensional, sparse, or noisy" |
 
 Training pushes the energy **down** on training pairs. Something must also keep it **up** on everything else. There are two families of methods:
 
