@@ -18,22 +18,54 @@ rng = np.random.default_rng(0)
 N = 200_000                                     # Monte Carlo sample size
 
 # ---------------------------------------------------------------- section 5
-# Context representation s; the target at position j is y_j = a_j s + noise.
-a = np.array([1.5, 0.5, -0.5, -1.5])            # one coefficient per position
+# Two context features: s1 is shared by all target positions, s2 enters each
+# position with its own sign and size. Target at position j:
+#   y_j = s1 + b_j s2 + noise.
+# Without Delta the predictor gives one answer for every position, so the best
+# it can do is the position average E_j[y_j | s1, s2] = s1 + mean(b) s2 = s1.
+# The encoder is still rewarded for keeping s1, but no longer for keeping s2.
+b = np.array([1.5, 0.5, -0.5, -1.5])            # position-specific coefficient
 sig = 0.5                                       # target noise std
-s = rng.normal(size=N)
+s1 = rng.normal(size=N)
 j = rng.integers(0, 4, size=N)                  # position = Delta
-y = a[j] * s + sig * rng.normal(size=N)
-# With Delta: best L2 predictor is a_j s, loss = sig^2.
-# Without Delta: best is mean(a) s = 0, loss = mean(a^2) + sig^2.
-c_with = np.array([np.polyfit(s[j == q], y[j == q], 1)[0] for q in range(4)])
-c_without = np.polyfit(s, y, 1)[0]
+noise = rng.normal(size=N)
+s2 = np.random.default_rng(5).normal(size=N)    # own stream: later draws unchanged
+y = s1 + b[j] * s2 + sig * noise
+
+
+def l2_fit(feats, groups=None):
+    """Best linear L2 predictor; one fit per group if groups is given."""
+    X = np.column_stack(feats + [np.ones(N)])
+    if groups is None:
+        coef = np.linalg.lstsq(X, y, rcond=None)[0]
+        return np.mean((y - X @ coef) ** 2), coef[:-1]
+    res, coefs = np.empty(N), []
+    for q in range(4):
+        k = groups == q
+        coef = np.linalg.lstsq(X[k], y[k], rcond=None)[0]
+        res[k] = y[k] - X[k] @ coef
+        coefs.append(coef[:-1])
+    return np.mean(res ** 2), np.array(coefs)
+
+
 print("== section 5: conditioning variable")
-print("fitted slope per position (with Delta):", c_with.round(3))
-print("fitted slope ignoring position:", round(c_without, 3))
-print(f"L2 loss with Delta: exact {sig**2:.3f}, MC {np.mean((y - c_with[j]*s)**2):.3f}")
-print(f"L2 loss without Delta: exact {np.mean(a**2) + sig**2:.3f}, "
-      f"MC {np.mean((y - c_without*s)**2):.3f}")
+_, coef_with = l2_fit([s1, s2], j)
+_, coef_without = l2_fit([s1, s2])
+print("coefficients (s1, s2) per position, with Delta:\n", coef_with.round(3))
+print("coefficients (s1, s2), without Delta:", coef_without.round(3))
+exact = {  # (encoder keeps, Delta given?) -> exact minimum L2 loss
+    ("nothing", True): 1 + np.mean(b**2) + sig**2,
+    ("s1", True): np.mean(b**2) + sig**2,
+    ("s1, s2", True): sig**2,
+    ("nothing", False): 1 + np.mean(b**2) + sig**2,
+    ("s1", False): np.mean(b**2) + sig**2,
+    ("s1, s2", False): np.mean(b**2) + sig**2,
+}
+feats = {"nothing": [], "s1": [s1], "s1, s2": [s1, s2]}
+for (keep, with_delta), ex in exact.items():
+    mc, _ = l2_fit(feats[keep], j if with_delta else None)
+    print(f"encoder keeps {keep:8s} Delta={with_delta!s:5s}: "
+          f"exact {ex:.3f}, MC {mc:.3f}")
 
 # ---------------------------------------------------------------- section 6
 m = 0.996

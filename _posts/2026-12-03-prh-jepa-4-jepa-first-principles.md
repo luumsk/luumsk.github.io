@@ -23,8 +23,6 @@ The sources are three papers by Yann LeCun's group: Assran et al., [*I-JEPA*](ht
 
 **Code:** every number in this post comes from [`post4_jepa_objective.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post4_jepa_objective.py) (NumPy only, runs in a few seconds).
 
-**One analogy for the whole post.** Think of a fill-in-the-blank exam. The student sees a page with a passage blacked out and must write down what was there. In this post, each part of a JEPA gets a role in that exam.
-
 ## 1. Three ways to learn from pairs
 
 Self-supervised learning has no labels. What it has are pairs of inputs $$(x, y)$$ that belong together: two crops of one photo, the visible and the hidden part of an image, a sentence and its code. I-JEPA describes all such methods in one framework (Sec. 2):
@@ -74,12 +72,6 @@ The three families differ in **where** they compute the energy (I-JEPA Fig. 2):
 
 **Collapse** is the failure where the encoder outputs the same vector for every input. Then every pair gets the same low energy, and the energy landscape is "flat" (Sec. 2). A generative model cannot do this, because it has to reproduce $$y$$ itself, and $$y$$ is not constant. A JEPA keeps the conditioning variable and the predictor of the generative design, but compares embeddings like a joint-embedding model. So it gets the freedom of comparing summaries, and with it the collapse problem. In I-JEPA's words, JEPAs "seek representations that are predictive of each other when conditioned on additional information z."
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-A generative model is an exam that asks for the blacked-out passage word for word. A JEPA asks for a short summary of it instead, written in the student's own shorthand. Summaries are easier to get right and closer to meaning. But if students write the shorthand themselves, they can agree that every summary is "stuff" and never be wrong.
-
-</div>
-
 ## 2. The JEPA objective, part by part
 
 Put together from the three papers, in this series' notation:
@@ -104,16 +96,16 @@ $$
 
 **Notation clash.** I-JEPA and V-JEPA call the conditioning variable $$z$$, and V-JEPA writes it $$\Delta_y$$ in eq. 1. This series uses $$z$$ for the state of the world, so we write $$\Delta$$.
 
-In the exam analogy:
+What each part is for:
 
-| part | role in the exam | job |
-|---|---|---|
-| context encoder $$f_\theta$$ | the student reading the visible page | keep useful information |
-| target encoder $$f_{\bar\theta}$$ | whoever writes the answer key (a summary of the hidden passage) | define what counts as a right answer |
-| $$\Delta$$ | the question: which blank to fill | make the task meaningful (§5) |
-| predictor $$\operatorname{Pred}_\phi$$ | turning notes on the page into an answer | make the task meaningful (§5) |
-| $$D$$ | the marking scheme | sets what "best guess" means (§3) |
-| sg, EMA, extra terms | rules that stop the student rewriting the key | block collapse (§6) |
+| part | job |
+|---|---|
+| context encoder $$f_\theta$$ | keep useful information about the context |
+| target encoder $$f_{\bar\theta}$$ | produce the target embedding the prediction is compared with |
+| $$\Delta$$ | tell the predictor which part of the target to predict (§5) |
+| predictor $$\operatorname{Pred}_\phi$$ | map the context embedding to the target embedding (§5) |
+| $$D$$ | set what "best guess" means (§3) |
+| sg, EMA, extra terms | block collapse (§6) |
 
 Two questions organize the rest of the post. What does this loss reward (§3)? And how can it be cheated (§4)?
 
@@ -160,12 +152,6 @@ Context $$s \sim \mathcal N(0,1)$$, target $$Y = s + \varepsilon$$ with $$\varep
 | L1 | 1.000 | 0.691 | 0.693 | $$\E\lvert\varepsilon - \ln 2\rvert = \ln 2$$ |
 
 The L2 predictor lands on the mean, the L1 predictor on the median. The sign rule is visible directly: $$\Pr(\varepsilon < c) - \Pr(\varepsilon > c)$$ is $$-0.477$$ at $$c = 0.3$$, $$+0.002$$ at $$c = \ln 2$$ and $$+0.265$$ at $$c = 1$$.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Suppose the same visible page fits several answers in the key. Marked by how far off you are, your best single answer is the middle one. Marked by distance squared, far-off answers cost more, so your best answer moves toward them, to the average. Either way, the marks you lose are set by how much the key still varies once you have read the page.
 
 </div>
 
@@ -222,12 +208,6 @@ This result also says why a JEPA predicts summaries instead of pixels. I-JEPA's 
 
 I-JEPA also reports a practical gain: a ViT-H/14 pretrains in less than 1,200 GPU hours, "over 10× more efficient than a ViT-H/14 pretrained with MAE."
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-With a fixed answer key, the only way to lose fewer marks is to read the page more carefully: the student learns. And a key made of summaries does not take marks off for details no reader could have guessed, like the exact spelling of a name that never appears on the page.
-
-</div>
-
 ## 4. The cheat: collapse
 
 Everything in §3 held the target encoder fixed. In a JEPA it is not fixed: $$Y = f_{\bar\theta}(y)$$ comes from a network that follows $$\theta$$. "Drop what is not predictable", pushed all the way, becomes "drop everything".
@@ -236,36 +216,36 @@ If $$f_\theta = f_{\bar\theta} = c$$ for a constant vector $$c$$, a predictor th
 
 So the same loss rewards two opposite things: keeping more information in the context, and keeping less in the target. Training only learns something useful if the second route is blocked.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-If the student is also allowed to write the answer key, the easiest perfect score is a blank key and blank answers. No reading required.
-
-</div>
-
 ## 5. Parts that make the task meaningful: Δ and the predictor
 
-### Δ: which blank to fill
+### Δ: which part to predict
 
-Without $$\Delta$$, the predictor knows the context but not *which* part of the target it is asked about. It can only give one answer for all positions, which is the average.
+Without $$\Delta$$, the predictor knows the context but not *which* part of the target it is asked about. In I-JEPA, the mask tokens would then all be the same vector, so the predictor would give the same answer for every target patch. The best single answer is the target **averaged over positions**. That is still a real task: the encoder is rewarded for keeping whatever predicts the average. Joint-embedding methods learn this way, with no $$\Delta$$ at all. What is lost is narrower: any information whose effect *differs between positions*.
 
 <div class="box example" markdown="1">
 <p class="box-title">Example: four target positions</p>
-Let the context embedding be a number $$s \sim \mathcal N(0, 1)$$. The target at position $$j \in \{1,2,3,4\}$$ is $$y_j = a_j s + 0.5\,\varepsilon$$ with $$a = (1.5,\, 0.5,\, -0.5,\, -1.5)$$ and noise $$\varepsilon \sim \mathcal N(0,1)$$. Each position is asked equally often.
+The context carries two independent features, $$s_1, s_2 \sim \mathcal N(0, 1)$$. The target at position $$j \in \{1,2,3,4\}$$ is
 
-- **With $$\Delta = j$$:** the best L2 predictor is $$a_j s$$, and the loss is the noise variance, $$0.5^2 = 0.25$$. Fitting a line per position on 200,000 samples gives slopes $$1.502, 0.502, -0.502, -1.504$$ and loss $$0.250$$.
-- **Without $$\Delta$$:** the best single slope is the average $$\bar a = 0$$, and the loss is $$\overline{a^2} + 0.25 = 1.25 + 0.25 = 1.50$$. The fit gives slope $$0.007$$ and loss $$1.507$$.
+$$
+y_j = s_1 + b_j\, s_2 + 0.5\,\varepsilon, \qquad b = (1.5,\, 0.5,\, -0.5,\, -1.5),
+$$
 
-The predictor without $$\Delta$$ learns nothing, even though the context fully determines each target up to noise. In §3's terms: without $$\Delta$$, the leftover uncertainty cannot be lowered by reading the context, so the encoder gets no signal.
+with noise $$\varepsilon \sim \mathcal N(0,1)$$. So $$s_1$$ affects every position in the same way, and $$s_2$$ affects each position with its own sign and size. Each position is asked equally often. We fit the best linear L2 predictor on 200,000 samples, for an encoder that keeps nothing, only $$s_1$$, or both features.
+
+| encoder keeps | loss with $$\Delta = j$$ | loss without $$\Delta$$ |
+|---|---|---|
+| nothing (collapsed) | 2.50 (sampled 2.490) | 2.50 (2.490) |
+| $$s_1$$ | 1.50 (1.501) | 1.50 (1.501) |
+| $$s_1$$ and $$s_2$$ | **0.25** (0.250) | 1.50 (1.501) |
+
+- **With $$\Delta$$:** the best predictor is $$s_1 + b_j s_2$$, and the loss is the noise variance, $$0.5^2 = 0.25$$. The fitted coefficients per position are $$(1.00, 1.50), (1.00, 0.50), (1.00, -0.50), (1.00, -1.50)$$.
+- **Without $$\Delta$$:** the best single answer is the average over positions, $$s_1 + \bar b\, s_2 = s_1$$, since $$\bar b = 0$$. The fit gives coefficients $$(0.99, 0.00)$$.
+
+Without $$\Delta$$, keeping $$s_1$$ still lowers the loss from 2.50 to 1.50, so the encoder still learns $$s_1$$. But keeping $$s_2$$ as well gains nothing (1.50 either way), while with $$\Delta$$ it lowers the loss to 0.25. In §3's terms: $$\Delta$$ is what makes the position-specific feature reduce the leftover uncertainty, so it is what rewards the encoder for keeping it.
 
 </div>
 
 In I-JEPA, $$\Delta$$ is a set of **mask tokens**: "a shared learnable vector with an added positional embedding", one for each patch to predict (Sec. 3). The predictor runs once per target block with that block's mask tokens. V-JEPA does the same with spatio-temporal positions (Sec. 3.2).
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-An exam with four blanks but no question numbers. The student cannot tell which blank an answer is for, so the best they can do is write the same middle-of-the-road answer everywhere.
-
-</div>
 
 ### The predictor: predictable, not identical
 
@@ -273,15 +253,9 @@ The predictor lets the two embeddings differ. Without it ($$\operatorname{Pred}(
 
 This choice matters later in the series. The JEPA theorem of part 8 works only in the identity case: "the predictor is the identity", and models with a learned predictor are something its "analysis does not cover" (Balestriero & LeCun, Sec. 2.1). LLM-JEPA makes the choice a dial (§7): with $$k = 0$$ extra tokens, "the predictor is trivial, i.e., $$\operatorname{Pred}(x) = x$$" (Sec. 3.1).
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Without a predictor, the student's notes on the page must read exactly like the answer key. With one, the notes can be in the student's own words, as long as the student can turn them into the right answer.
-
-</div>
-
 ## 6. Parts that block the cheat: stop-gradient and a slow target encoder
 
-**Stop-gradient.** The target $$f_{\bar\theta}(y)$$ is treated as a constant when computing gradients. So no gradient step moves the target toward the prediction; gradients only change the context side. This is the "fixed answer key" of §3.
+**Stop-gradient.** The target $$f_{\bar\theta}(y)$$ is treated as a constant when computing gradients. So no gradient step moves the target toward the prediction; gradients only change the context side. This is the fixed target assumed in §3.
 
 **An averaged target encoder.** In I-JEPA and V-JEPA, only $$\theta$$ and $$\phi$$ are trained by gradients. The target encoder starts equal to the context encoder and then follows it as an **exponential moving average** (EMA) after each step (I-JEPA App. A.1):
 
@@ -298,12 +272,6 @@ Unrolling the update shows what $$m$$ means. The parameter from $$n$$ steps ago 
 As $$m \to 1$$ at the end of training, the window grows without bound and the target encoder freezes. I-JEPA reports that the EMA target "has proven essential for training JEAs with Vision Transformers [...], we find the same to be true for I-JEPA" (Sec. 3).
 
 **This is a hypothesis, not a proof.** The argument of §3 holds the target fixed, so it cannot rule out collapse. V-JEPA does not claim it does. It states a hypothesis: "incorporating an exponential moving average to compute the representation of y ensures that the predictor evolves faster than the encoder and remains close to optimal, thereby preventing collapse" (Sec. 3.1). Part 5 covers methods that block collapse with an explicit term instead.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-The answer key is the student's own notes from the last few hundred lessons, averaged. It does change, but slowly. The student cannot drag it to "blank" in one move, and in the meantime the cheapest way to score is to read the page. That the student never drifts there slowly is hoped for, not proven.
-
-</div>
 
 ## 7. The three papers as settings of these parts
 
@@ -336,11 +304,11 @@ One difference between the columns returns in part 9. Masked patches are two par
 
 ## 8. Research link: Δ as a target-sequence token
 
-In my brain MRI project, idea C trains a JEPA whose context is one acquisition and whose target is another acquisition of the same anatomy: T1 as context, a registered FLAIR as target. The predictor has to know *which* sequence to predict, so it gets a target-sequence token. In this post's terms that token is $$\Delta$$, and §5's example says what happens without it: the predictor can only predict the average over sequences, and the encoder receives no signal about how they differ.
+In my brain MRI project, idea C trains a JEPA whose context is one acquisition and whose target is another acquisition of the same anatomy: T1 as context, a registered FLAIR as target. When the target can be one of several sequences, the predictor has to know *which* one to predict, so it gets a target-sequence token. In this post's terms that token is $$\Delta$$, and §5's example says what happens without it: the predictor can only predict the average over sequences. The encoder is still rewarded for anatomy that all sequences share, but not for the contrast information that tells them apart.
 
 ## What to carry forward
 
-- **A JEPA is fill-in-the-blank on summaries.** Context encoder, predictor, conditioning variable $$\Delta$$, target encoder, distance, and something against collapse. I-JEPA, V-JEPA and LLM-JEPA are choices of these parts.
+- **A JEPA predicts an embedding of the hidden part from the visible part.** Context encoder, predictor, conditioning variable $$\Delta$$, target encoder, distance, and something against collapse. I-JEPA, V-JEPA and LLM-JEPA are choices of these parts.
 - **With an optimal predictor, the loss is the target's leftover uncertainty.** Variance for L2, absolute deviation around the median for L1. It rewards an informative context encoder, but a constant target makes it zero. Part 5 is about the methods that block that collapse.
 - **The predictor decides whether the theory applies.** With $$\operatorname{Pred} = \text{identity}$$ (LLM-JEPA with $$k = 0$$), the model is in the setting of the JEPA theorem (part 8). I-JEPA and V-JEPA, with learned predictors and EMA targets, are not.
 
