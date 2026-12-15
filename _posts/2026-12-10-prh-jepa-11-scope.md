@@ -206,4 +206,4 @@ The captioner caveat matters most for our thread. It does not blur the compariso
 
 </div>
 
-Next: Post 12, "JEPA as a world model", looks at V-JEPA 2-AC: a JEPA whose predictor takes actions, used to plan robot movements, and why the theory does not reach it yet.
+Next: [JEPA as a world model](/blog/2026/prh-jepa-12-world-model/) looks at V-JEPA 2-AC: a JEPA whose predictor takes actions, used to plan robot movements, and why the theory does not reach it yet.
