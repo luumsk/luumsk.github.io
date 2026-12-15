@@ -11,10 +11,10 @@ KEY="$(cat "$KEY_FILE")"
 if [ $# -gt 0 ]; then
   URLS=("$@")
 else
-  URLS=($(curl -fsSL "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g'))
+  URLS=($(curl -fsSL -m 30 "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g'))
 fi
 LIST=$(printf '"%s",' "${URLS[@]}"); LIST="[${LIST%,}]"
 BODY="{\"host\":\"$HOST\",\"key\":\"$KEY\",\"keyLocation\":\"https://$HOST/$KEY.txt\",\"urlList\":$LIST}"
-CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://api.indexnow.org/indexnow" \
+CODE=$(curl -s -m 60 -o /dev/null -w '%{http_code}' -X POST "https://api.indexnow.org/indexnow" \
   -H 'Content-Type: application/json; charset=utf-8' --data "$BODY")
 echo "Submitted ${#URLS[@]} URLs to IndexNow: HTTP $CODE (200/202 = accepted)"
