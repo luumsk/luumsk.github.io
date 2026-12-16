@@ -5,10 +5,10 @@ layout: null
 <html lang="en">
 <head>
   <title>Luu Minh Sao Khue</title>
-  <meta name="description" content="Luu Minh Sao Khue — PhD candidate and AI researcher working on multi-agent systems, reasoning in large language models, AI safety and oversight, self-improving AI, and medical AI." />
+  <meta name="description" content="Luu Minh Sao Khue — PhD candidate and AI researcher studying representation learning for autonomous intelligent systems: how machines discover meaningful, hierarchical and reusable concepts through observation and interaction." />
   <link rel="canonical" href="{{ site.url }}/" />
   <meta property="og:title" content="Luu Minh Sao Khue — AI Researcher" />
-  <meta property="og:description" content="PhD candidate building reliable AI: multi-agent systems · LLM reasoning · AI oversight · Medical AI" />
+  <meta property="og:description" content="PhD candidate studying representation learning for autonomous intelligent systems: abstraction, reasoning and generalization" />
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="{{ site.url }}/" />
   <meta property="og:site_name" content="Luu Minh Sao Khue" />
@@ -19,7 +19,7 @@ layout: null
   <meta property="profile:last_name" content="Luu Minh" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Luu Minh Sao Khue — AI Researcher" />
-  <meta name="twitter:description" content="PhD candidate building reliable AI: multi-agent systems · LLM reasoning · AI oversight · Medical AI" />
+  <meta name="twitter:description" content="PhD candidate studying representation learning for autonomous intelligent systems: abstraction, reasoning and generalization" />
   <meta name="twitter:image" content="{{ site.url }}/assets/img/profile.jpg" />
   <script type="application/ld+json">
   {
@@ -56,10 +56,13 @@ layout: null
         <h1>Luu Minh Sao Khue</h1>
         <p class="affil">PhD Candidate · Artificial Intelligence Research Center, Novosibirsk State University</p>
         <p class="bio">
-          I am an AI researcher working toward intelligent and reliable AI systems. My interests include
-          multi-agent systems, reasoning in large language models, AI safety and oversight, and
-          self-improving AI, with applications in medical AI. I have seven years of research experience
-          in academia and industry.
+          I am an AI researcher studying representation learning for autonomous intelligent systems.
+          My central question is how a system can discover meaningful, hierarchical and reusable concepts
+          through observation and interaction, without labels or task-specific objectives. I look for
+          general learning principles that support abstraction, reasoning and generalization, and I study
+          where current predictive learning methods fall short. Before this, I worked on deep learning for
+          medical image analysis, including brain MRI segmentation and representation learning. That work
+          showed me how often learned features fail to transfer to new data, which led to my current focus.
         </p>
         <div class="actions">
           <a class="btn icon" href="/assets/cv/CV_Luu.pdf" download="CV_Luu_Minh_Sao_Khue.pdf" aria-label="Download CV (PDF)" title="Download CV (PDF)">CV</a>
@@ -67,16 +70,6 @@ layout: null
         </div>
       </div>
     </section>
-
-    <!-- Publication summary -->
-    <div class="stats" aria-label="Publication summary">
-      <div class="stat c-primary"><div class="n">14</div><div class="l">Peer-reviewed publications</div><div class="s">5 journal · 9 conference</div></div>
-      <div class="stat c-pink"><div class="n">A*</div><div class="l">ICORE conference</div><div class="s">AAAI-26</div></div>
-      <div class="stat c-purple"><div class="n">A</div><div class="l">ICORE conference</div><div class="s">AAMAS 2026</div></div>
-      <div class="stat c-green"><div class="n">3</div><div class="l">Q1 journals</div><div class="s">Scientific Data · Biomedicines · Neurosurgical Review</div></div>
-      <div class="stat c-primary"><div class="n">1</div><div class="l">Q2 journal</div><div class="s">Journal of Imaging</div></div>
-      <div class="stat c-pink"><div class="n">1</div><div class="l">State software registration</div><div class="s">Russian Federation, 2026</div></div>
-    </div>
 
     <!-- News -->
     <section class="section" id="news">
@@ -99,68 +92,6 @@ layout: null
         </ul>
       </details>
       {% endif %}
-    </section>
-
-    <!-- Research -->
-    <section class="section" id="research">
-      <div class="section-head">
-        <h2>Research</h2>
-        <p>What I am working on now</p>
-      </div>
-
-      <h3 class="sub">Interests</h3>
-      <div class="interests">
-        <div class="interest t-primary">
-          <div class="ic"><span class="ms">hub</span></div>
-          <h4>Multi-agent systems</h4>
-          <p>How LLM agents communicate, coordinate, and solve tasks as a team.</p>
-        </div>
-        <div class="interest t-pink">
-          <div class="ic"><span class="ms">psychology</span></div>
-          <h4>LLM reasoning and optimization</h4>
-          <p>Improving how LLMs reason, and optimizing the prompts and workflows around them.</p>
-        </div>
-        <div class="interest t-purple">
-          <div class="ic"><span class="ms">verified_user</span></div>
-          <h4>AI oversight and reliability</h4>
-          <p>Calibration and oversight under limited budgets, so agents can be trusted in practice.</p>
-        </div>
-        <div class="interest t-green">
-          <div class="ic"><span class="ms">autorenew</span></div>
-          <h4>Self-improving AI systems</h4>
-          <p>Agents that learn from their own feedback through reinforcement learning and textual gradients.</p>
-        </div>
-        <div class="interest t-primary">
-          <div class="ic"><span class="ms">neurology</span></div>
-          <h4>Medical AI</h4>
-          <p>Representation learning and segmentation for brain MRI and clinical data.</p>
-        </div>
-      </div>
-
-      <h3 class="sub">Current projects</h3>
-      <div class="list">
-        <div class="project">
-          <h4>Optimization of multi-agent communication</h4>
-          <div class="meta"><span class="chip t-purple">Under review</span><span class="chip outline">Multi-agent</span></div>
-          <p>Lets a team of LLM agents learn who should talk to whom, turning task feedback into edge-level textual gradients that reshape the communication graph.</p>
-        </div>
-        <div class="project">
-          <h4>Budgeted oversight for reliable AI agents</h4>
-          <div class="meta"><span class="chip t-purple">Under review</span><span class="chip outline">Oversight</span></div>
-          <p>Deciding which agent outputs to verify when checks are costly, so a limited oversight budget goes where it reduces the most risk.</p>
-        </div>
-        <div class="project">
-          <h4>Capability-aware reasoning in vision-language models</h4>
-          <div class="meta"><span class="chip t-purple">Under review</span><span class="chip outline">VLM benchmark</span></div>
-          <p>A paired benchmark in which navigation questions differ in exactly one property of the agent, testing whether VLMs reason about <em>who</em> can actually traverse a route.</p>
-        </div>
-        <div class="project">
-          <h4>Representation learning for medical image analysis</h4>
-          <div class="meta"><span class="chip t-green">Ongoing</span><span class="chip outline">Medical AI</span></div>
-          <p>Foundation models for brain MRI that handle any combination of imaging modalities, and lesion-aware training that recovers small structures standard models miss.</p>
-        </div>
-      </div>
-      <p class="note">Project titles are withheld while the work is under anonymous review.</p>
     </section>
 
     <!-- Publications -->
