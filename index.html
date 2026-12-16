@@ -78,15 +78,15 @@ layout: null
         <p>Recent papers, talks, and releases</p>
       </div>
       <ul class="news">
-        {% for item in site.data.news limit: 3 %}
+        {% for item in site.data.news limit: 5 %}
         <li><div class="when">{{ item.date }}</div><div class="what">{{ item.text }}</div></li>
         {% endfor %}
       </ul>
-      {% if site.data.news.size > 3 %}
+      {% if site.data.news.size > 5 %}
       <details class="more">
         <summary><span class="lbl-open">Older news…</span><span class="lbl-close">Show fewer</span><span class="ms">expand_more</span></summary>
         <ul class="news">
-          {% for item in site.data.news offset: 3 %}
+          {% for item in site.data.news offset: 5 %}
           <li><div class="when">{{ item.date }}</div><div class="what">{{ item.text }}</div></li>
           {% endfor %}
         </ul>

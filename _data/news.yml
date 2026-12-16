@@ -1,4 +1,4 @@
-# Newest first. `text` may contain HTML. The first 3 are shown; the rest go under "Show more".
+# Newest first. `text` may contain HTML. The first 5 are shown; the rest go under "Show more".
 # Add a line whenever something happens: paper accepted, talk given, review service, award, release.
 - date: "Nov 2026"
   text: 'Deep learning MGMT methylation prediction in glioblastoma, benchmark vs. real-world performance, published in <a href="https://doi.org/10.1007/s10143-026-04566-6" target="_blank" rel="noopener">Neurosurgical Review</a>.'
