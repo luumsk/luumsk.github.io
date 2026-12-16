@@ -1,6 +1,5 @@
 ---
 title: "JEPA, explained simply: predicting the gist instead of the pixels"
-cover: /assets/img/posts/covers/jepa-core-ideas.jpg
 description: "A plain-language introduction to Joint-Embedding Predictive Architectures (JEPAs): what they predict, how they are built, how they can cheat, what happens when the future is uncertain, how they connect to planning, and why a low training loss is not the same as understanding."
 tags: [JEPA, Self-supervised learning, Representation learning]
 math: true
