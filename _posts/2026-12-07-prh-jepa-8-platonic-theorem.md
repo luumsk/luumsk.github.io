@@ -217,7 +217,7 @@ On the five-state world, Procrustes on a few paired states (rows: states whose i
 | {1, 4} | $$9\times10^{-16}$$ | $$3\times10^{-16}$$ | 0.000 |
 | all 5 | $$6\times10^{-16}$$ | $$4\times10^{-16}$$ | 0.000 |
 
-With $$k = 2$$, two pairs recover $$Q$$ exactly. One pair is not enough: one vector does not span $$\R^2$$, and the reflection across that vector's line fits the pair perfectly while missing the other states by up to 3.0. The paper's numerical checks find the same: "Procrustes on $$k$$ generic pairs recovers $$Q$$, and $$k - 1$$ pairs admit another exact fit" (App. A.6). In the paper's words, "pairs enter only through one $$k \times k$$ orthogonal matrix, which $$k$$ pairs in general position determine; when the positives differ, more pairs average out the residual misalignment of Theorem 2."
+With $$k = 2$$, two pairs recover $$Q$$ exactly. One pair is not enough: one vector does not span $$\R^2$$. Applying $$Q$$ and then reflecting across the line of $$h_1(0)$$ still sends $$h_2(0)$$ to $$h_1(0)$$, so this map (a rotation, since $$Q$$ is a reflection) fits the pair perfectly while missing the other states by up to 3.0. The paper's numerical checks find the same: "Procrustes on $$k$$ generic pairs recovers $$Q$$, and $$k - 1$$ pairs admit another exact fit" (App. A.6). In the paper's words, "pairs enter only through one $$k \times k$$ orthogonal matrix, which $$k$$ pairs in general position determine; when the positives differ, more pairs average out the residual misalignment of Theorem 2."
 
 </div>
 

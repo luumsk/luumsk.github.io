@@ -62,7 +62,7 @@ Why the second loss? At planning time the model must predict several steps ahead
 <p class="box-title">Toy world model: a point that moves</p>
 The "robot" is a point $$p$$ in the square $$[-1, 1]^2$$. An action $$a$$ (each coordinate at most 0.2) moves it: $$p' = p + a$$, clipped to the square. A **frozen** random encoder maps a position to 32 numbers, $$z = \tanh(Wp + b)$$. A predictor $$P(z, a) = z + \text{features}(z, a)\,V$$ is fitted on 20,000 one-step transitions. (For a closed-form fit we use squared error, where V-JEPA 2-AC uses L1; we also omit the rollout loss.)
 
-On held-out transitions, the predictor's one-step error is 0.0039 per dimension, against 0.0795 for the baseline "nothing moves" ($$z' = z$$). Now feed its predictions back in, as a rollout:
+On held-out transitions, the predictor's one-step error is 0.0039 per dimension, against 0.0795 for the baseline "nothing moves" ($$z' = z$$). Now feed its predictions back in, as a rollout, on 300 random trajectories (a different test set, so the 1-step value differs slightly from 0.0039):
 
 | steps predicted | 1 | 2 | 4 | 8 |
 |---|---|---|---|---|

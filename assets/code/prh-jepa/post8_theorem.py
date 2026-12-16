@@ -107,7 +107,8 @@ for pairs in ([0], [0, 3], [1, 4], [0, 1, 2, 3, 4]):
     err = np.abs(h1 - h2 @ Rhat.T).max()
     print(f"pairs {pairs}: |R - Q| = {np.abs(Rhat - Q).max():.2e}, "
           f"fit on pairs {fit:.2e}, max error on all states {err:.3f}")
-# With one pair in k = 2, a reflection that fixes that pair also fits exactly.
+# With one pair in k = 2, Q followed by the reflection across the line of
+# h1[0] also fits that pair exactly (a rotation, since Q is a reflection).
 a = h1[0] / np.linalg.norm(h1[0])
 Ref = 2 * np.outer(a, a) - np.eye(2)                 # reflection across the line of h1[0]
 R_alt = Ref @ Q

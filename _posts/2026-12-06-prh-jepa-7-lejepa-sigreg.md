@@ -161,7 +161,7 @@ Why random directions, and not just the coordinate axes? Because the axes can lo
 | **mean (SIGReg)** | 1.2 | 33.6 | 202.3 |
 | **max** | 1.7 | 80.2 | 717.6 |
 
-Along the axes (0° and 90°) the "X" scores 2.7 and 1.0, inside the Gaussian's range; near its diagonals (36°–54°, 126°–144°) it scores above 70. The third column is a cloud squashed onto one line at 29°: almost every direction catches it.
+Along the axes (0° and 90°) the "X" scores 2.7 and 1.0, below the 95th percentile that true Gaussian samples reach by chance (3.1, §6); near its diagonals (36°–54°, 126°–144°) it scores above 70. The third column is a cloud squashed onto one line at 29°: almost every direction catches it.
 
 </div>
 

@@ -128,7 +128,7 @@ This bound needs no spectral gap. In words: every direction an encoder spends on
 
 <div class="box example" markdown="1">
 <p class="box-title">Example: one direction spent on the nuisance</p>
-Take $$k = 2$$ and a state with two standard Gaussian coordinates $$z = (z_0, z_1)$$. Encoder 1 outputs $$(z_0, \nu_1)$$: one direction for the state, one for its nuisance. So $$C_{f_1} = \operatorname{diag}(1, 0)$$ and $$\rho(f_1) = 0.5$$. Encoder 2 outputs $$z$$ itself, so $$\rho(f_2) = 1$$. The bound is $$2k(1 - 0.5) = 2$$. The best rotation, on 200,000 samples, gives $$1.996$$: the bound is tight.
+Take $$k = 2$$ and a state with two standard Gaussian coordinates $$z = (z_0, z_1)$$. Encoder 1 outputs $$(z_0, \nu_1)$$: one direction for the state, one for its nuisance. So $$C_{f_1} = \operatorname{diag}(1, 0)$$ and $$\rho(f_1) = 0.5$$. Encoder 2 outputs $$z$$ itself, so $$\rho(f_2) = 1$$. The bound is $$2k(1 - 0.5) = 2$$. The exact minimum is also 2: $$\Sigma = \E[f_1f_2^\top] = \operatorname{diag}(1, 0)$$, so $$2k - 2\lVert\Sigma\rVert_* = 4 - 2 = 2$$, and the bound is tight. On 200,000 samples the best rotation gives $$1.996$$, which is 2 up to sampling error.
 
 </div>
 
