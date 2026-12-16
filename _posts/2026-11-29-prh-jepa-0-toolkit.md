@@ -15,17 +15,15 @@ This series works through the math of the **Platonic Representation Hypothesis**
 
 **Code:** every number in this post comes from [`post0_toolkit.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post0_toolkit.py) (NumPy only, runs in under a second).
 
-**One analogy for the whole post.** Think of an encoder as a mapmaker drawing a map of a city: each input is a landmark, its embedding is where the landmark goes on the page. Two models are two mapmakers. Every tool below answers a question about such maps: how to compare them, when they are the same map turned on the page, and what makes a mapmaker draw one map and not another.
-
 **How the tools fit together.**
 
 | question | tools |
 |---|---|
-| how do we compare two maps drawn in different coordinates? | Gram matrices, centering (§1–2); the turn that lines them up, Procrustes (§6) |
-| what does "the same map, turned" mean? | rotations and "unique up to rotation" (§4) |
-| how do we stop a mapmaker drawing every landmark on one spot? | covariance and whitening (§3) |
-| which map does a JEPA draw? | eigenvectors and Ky Fan (§5), weighted inner products (§7), the pairing graph (§8) |
-| how does LeJEPA check the shape of the map? | characteristic functions (§9) |
+| how do we compare two embeddings in different coordinates? | Gram matrices, centering (§1–2); the rotation that lines them up, Procrustes (§6) |
+| what does "the same embedding, rotated" mean? | rotations and "unique up to rotation" (§4) |
+| how do we stop an encoder mapping every input to one point? | covariance and whitening (§3) |
+| which embedding does a JEPA learn? | eigenvectors and Ky Fan (§5), weighted inner products (§7), the pairing graph (§8) |
+| how does LeJEPA check the distribution of the embeddings? | characteristic functions (§9) |
 
 ## Notation for the whole series
 
@@ -58,12 +56,6 @@ $$
 
 is the table of dot products between every pair of inputs. It records how similar the encoder thinks any two inputs are. In post 1 this table is called the **kernel** of the representation.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-A Gram matrix is the table of distances printed in the corner of a road map. It does not record *where* each landmark sits on the page, only how close every two landmarks are. That is what makes it useful: two maps drawn in completely different coordinates can still be compared through their tables.
-
-</div>
-
 The **trace** $$\tr(A) = \sum_i A_{ii}$$ is the sum of the diagonal. Two facts about it do most of the algebra in this series:
 
 - **Cyclic property:** $$\tr(AB) = \tr(BA)$$ whenever both products exist. So inside a trace, matrices can be rotated around: $$\tr(ABC) = \tr(CAB) = \tr(BCA)$$.
@@ -88,12 +80,6 @@ $$H$$ is the **centering matrix**. Three properties follow directly from its def
 - $$H^2 = H$$: centering twice is the same as centering once.
 
 The Gram matrix of the centered embeddings is $$F_cF_c^\top = HFF^\top H = HGH$$.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Centering puts the middle of the city at the middle of the page. If every landmark is shifted by the same amount (say, every image is a bit bright), that shared shift says nothing about how landmarks *differ*, so we remove it before comparing maps.
-
-</div>
 
 One identity we need in post 1: for two Gram matrices $$K$$ and $$L$$,
 
@@ -120,12 +106,6 @@ The diagonal of $$C$$ holds the **variance** of each coordinate (how much it spr
 <div class="box def" markdown="1">
 <p class="box-title">Definition: whitened</p>
 An embedding $$h$$ is **whitened** if $$\E h = 0$$ and $$\E\,hh^\top = I_k$$. In plain words: every coordinate has mean 0 and variance 1, and no two coordinates are correlated. The cloud of points is a round ball, not a stretched ellipse.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-A whitened map uses the whole page: it is spread out equally in every direction, not squashed into a thin strip, and its two axes say different things. A mapmaker who draws every landmark on one spot (collapse), or along one street (dimensional collapse), cannot produce such a map. No direction is wasted, and no direction dominates.
 
 </div>
 
@@ -195,12 +175,6 @@ The solutions of a problem are **unique up to rotation** if they form exactly on
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Two maps of the same city, one drawn with north at the top and one with east at the top, are the same map. Every distance and every neighbourhood is identical; only the page is turned. "Unique up to rotation" means all solutions are the same map turned differently. "Up to $$GL(k)$$" would also allow a *stretched* map, where distances change.
-
-</div>
-
 The **general linear group** $$GL(k)$$ is the set of all invertible $$k\times k$$ matrices. It also contains matrices that stretch and shear, which change dot products. So "unique up to $$GL(k)$$" is a much weaker statement than "unique up to $$O(k)$$": two solutions may then differ by a stretch, not only by a turn. Post 9 shows that next-token prediction pins down its embedding only up to $$GL(k)$$.
 
 *Used in:* every post from 1 to 13. The Platonic Representation Theorem is a statement about one orbit.
@@ -238,12 +212,6 @@ $$
 with equality exactly when the columns of $$V$$ span a top-$$k$$ eigenspace of $$A$$. If $$\lambda_k > \lambda_{k+1}$$, that space is unique, and the maximizers are exactly $$V = U_k Q$$ with $$Q \in O(k)$$, where $$U_k$$ holds the top $$k$$ eigenvectors.
 
 In plain words: to capture as much of $$A$$ as possible with $$k$$ directions, pick its top $$k$$ eigenvectors. Any rotation of them works equally well.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-A mapmaker allowed only $$k$$ directions on the page should spend them on the directions that matter most, ranked by eigenvalue, as PCA keeps the directions of largest variance. If directions $$k$$ and $$k+1$$ matter equally, there is no reason to draw one rather than the other, and different mapmakers may draw different maps.
 
 </div>
 
@@ -285,12 +253,6 @@ The best rotation is $$R = UV^\top$$, where $$YX^\top = U\Sigma V^\top$$. The la
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Lay one map on top of the other and turn it until the landmarks line up. Procrustes finds that turn. It needs landmarks known on both maps (pairs), and at least $$k$$ of them in general position, to pin the turn down.
-
-</div>
-
 The script checks this: for three points rotated by 60°, $$UV^\top$$ recovers exactly that rotation.
 
 *Used in:* post 8 ($$k$$ paired examples fix the rotation), post 9 (the nuclear norm in the nuisance bound), and post 10 (retrieval through a fitted rotation).
@@ -320,12 +282,6 @@ An embedding $$h : Z \to \R^k$$ has $$k$$ coordinate functions $$h_1, \dots, h_k
 
 So a whitened embedding is the same thing as $$k$$ orthonormal functions that are all orthogonal to the constant function.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-A busy district matters more on a city map than an empty field: states that occur often count more than rare ones. Being "orthogonal to the constant" just means having mean 0, and "orthonormal" means unit variance and no correlation, which is whitening again.
-
-</div>
-
 *Used in:* posts 6, 8 and 9.
 
 ## 8. Graphs, Markov matrices and the spectral gap
@@ -338,12 +294,6 @@ A **positive-pair distribution** $$\pi(z, z')$$ says how often states $$z$$ and 
 - The **normalized kernel** $$K_\pi = D^{-1/2}\Pi D^{-1/2}$$. It is symmetric, and it has the same eigenvalues as $$T$$, because $$T = D^{-1/2}K_\pi D^{1/2}$$.
 
 Averaging a constant gives the same constant ($$T\mathbf 1 = \mathbf 1$$), so the top eigenvalue is $$\mu_0 = 1$$, with the constant function as eigenfunction. The other eigenvalues $$1 \ge \mu_1 \ge \mu_2 \ge \dots$$ describe how the graph splits into groups: an eigenvalue close to 1 belongs to a function that barely changes across edges, which separates groups joined by few edges. The eigenfunctions of $$T$$ are $$\phi_i = D^{-1/2}v_i$$, where the $$v_i$$ are the orthonormal eigenvectors of $$K_\pi$$. By section 7, the $$\phi_i$$ are orthonormal in $$L^2(p)$$.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Picture the city's districts joined by streets, with heavy traffic inside each neighbourhood and one narrow bridge between two of them. A walker moves freely inside a neighbourhood but rarely crosses the bridge. The eigenfunctions with eigenvalues close to 1 are the patterns the walker hardly changes: roughly constant inside each neighbourhood, different across the bridge. A large spectral gap means the neighbourhoods stand out clearly, and every good mapmaker will draw them apart.
-
-</div>
 
 <div class="box example" markdown="1">
 <p class="box-title">Example: a four-state world</p>
@@ -392,12 +342,6 @@ $$
 $$
 
 It is a kind of fingerprint of the distribution. It exists for every distribution, satisfies $$\lvert\varphi_X(t)\rvert \le 1$$ and $$\varphi_X(0) = 1$$, and it **determines the distribution**: two variables with the same $$\varphi$$ have the same distribution. For a standard Gaussian, $$\varphi(t) = e^{-t^2/2}$$.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-The map analogy does not fit here, so a different one: the characteristic function probes a distribution with waves of every frequency $$t$$ and records how it responds, a bit like identifying a bell by the tones it rings. Two distributions that respond identically at every frequency are the same distribution.
-
-</div>
 
 From a sample $$x_1, \dots, x_n$$ we get the **empirical characteristic function** $$\hat\varphi(t) = \frac1n\sum_j e^{itx_j}$$. It is a plain average, so it is easy to differentiate and cheap to compute across many GPUs.
 

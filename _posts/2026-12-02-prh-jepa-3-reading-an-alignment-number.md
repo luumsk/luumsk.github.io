@@ -21,8 +21,6 @@ Everything is checked on real data. The post ends with a checklist for reading a
 
 **Code:** every number in this post comes from [`post3_alignment_numbers.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post3_alignment_numbers.py) (NumPy and scikit-learn, runs in about ten seconds).
 
-**One analogy for the whole post.** Two people each write, for everyone in a town, a list of that person's 10 closest friends. The alignment score is how much their lists agree. Each section asks: how much would two such lists agree even if neither writer knew anything about friendship?
-
 ## 1. A testbed: two halves of a digit
 
 We need two "modalities" that look at the same objects but see different things. Take the 1,797 handwritten digits that come with scikit-learn (8×8 pixel images) and cut each one down the middle:
@@ -63,12 +61,6 @@ For the PRH protocol: $$10/1023 = 0.0098$$. In plain words: two unrelated models
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Two writers who know nothing about the town each pick 10 "closest friends" for a person at random from 1,024 people. On average their picks share only 0.1 people. Any overlap much larger than that needs an explanation.
-
-</div>
-
 **The spread.** The overlap of one item follows a **hypergeometric distribution**: the distribution of how many marked balls you get when you draw $$\kappa$$ balls, without putting them back, from an urn of $$N-1$$ balls of which $$\kappa$$ are marked. Its variance is
 
 $$
@@ -86,12 +78,6 @@ The formula above assumes that, without a real link, neighbour sets are perfectl
 1. Shuffle the pairs: draw a random permutation $$p$$, and pair item $$i$$ of space 1 with item $$p(i)$$ of space 2.
 2. Recompute $$m_{\text{NN}}$$ with these false pairs.
 3. Repeat $$B$$ times. The $$B$$ scores show what "no real link" looks like: the **null distribution**.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Keep both lists exactly as written, but shuffle the names at the top of the second writer's lists, so each list now describes the wrong person. Each list still has its own shape (popular people stay popular), but the link between the two writers is broken. Any agreement that survives the shuffle is coincidence, which is exactly what we want to measure.
-
-</div>
 
 On the digit halves, with $$B = 1000$$, the null has mean $$0.0098$$ and standard deviation $$0.0011$$, matching the formula of §2. Two useful numbers follow:
 
@@ -121,12 +107,6 @@ To compare two models, score both on the **same items**, and estimate the uncert
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-The shuffle tells you whether the two writers agree at all. It does not tell you how much their agreement would change if you had asked about a different 1,024 townspeople. To claim that one pair of writers agrees more than another pair, you need that second answer, and you get it by redrawing the townspeople.
-
-</div>
-
 ## 5. What moves the number
 
 ### N and κ
@@ -145,12 +125,6 @@ The table shows two trends that pull in opposite directions:
 
 - **With more items, the raw score falls.** With 1,023 other items to choose from, the 10 nearest are a very tight neighbourhood, much tighter than the 10 nearest out of 127. Tight neighbourhoods depend on fine details, and fine details are exactly where the two halves of a digit disagree.
 - **With more items, the score rises relative to chance.** The chance level falls even faster than the score.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-"Who are your 10 closest friends?" means something very different in a village of 128 people than in a town of 1,797. In the town, the 10 closest are a tiny, very specific circle, so two writers must agree on fine details to match. But a match there is also far less likely by luck.
-
-</div>
 
 At $$N = 128$$ and $$\kappa = 50$$, a score of 0.46 is barely above its chance level of 0.39. So a score only means something together with its $$N$$ and $$\kappa$$, and two models can only be compared with the same $$N$$, $$\kappa$$ and items.
 
@@ -210,12 +184,6 @@ $$
 
 The **central limit theorem** adds that the remaining random wobble shrinks like $$1/\sqrt w$$. Two networks with different seeds both settle on the *same* $$k_\infty$$, so their neighbourhoods agree more and more as $$w$$ grows. And $$k_\infty$$ depends only on the inputs themselves. That is why the left-versus-right curve levels off at the raw-pixel score: a wide random network just passes on the geometry of its input, and adds nothing.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Two writers who know nothing about friendship both guess "friends are people who live nearby", reading the same street map. Each glances at a few random streets (hidden units); with 4 glances their guesses are noisy, with 4,096 they are stable. So their lists agree more and more as they look harder, yet neither learned anything about friendship: they only copied the map. That is a wide random network.
-
-</div>
-
 <div class="box def" markdown="1">
 <p class="box-title">Rule</p>
 Alignment that grows with model size can come from width alone, without any learning. So the right baseline for a trained model is an untrained model of the same architecture and size. The PRH's Fig. 2 does include randomly initialized models as a group.
@@ -232,12 +200,6 @@ $$
 
 For 24 × 24 = 576 layer pairs, with $$\mu_0 = 0.0098$$ and $$s = 0.0011$$, this gives 0.0137, and a direct simulation gives 0.0132. That is an inflation of about 0.003, negligible next to scores of 0.16. So picking the best layer pair is not what drives the PRH's numbers. It is still worth checking whenever a score is the best of many tries.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Ask 576 pairs of writers who know nothing about the town, and report only the pair whose lists overlap most. That pair will look better than chance, even though none of them knows anything. Reporting the best of many tries makes chance look better than it is.
-
-</div>
-
 ## 6. Fitted rotations need held-out pairs
 
 Mutual nearest neighbours fit nothing to the data. Other protocols first **fit a map** between the two spaces on some paired data, then score how well it matches items. The JEPA theorem paper does this. It fits an orthogonal Procrustes rotation ([part 0, §6](/blog/2026/prh-jepa-0-toolkit/)) on validation pairs, then reports **R@1** (recall at 1): the fraction of items whose closest match, after the rotation, is their true partner.
@@ -252,12 +214,6 @@ A rotation in $$\R^{k}$$ has $$k(k-1)/2$$ free parameters, which is 2,016 for $$
 | 1,024 | 0.079 | 0.001 | 0.002 |
 
 With up to about $$2k$$ pairs, the rotation lines up unrelated points with their "partners" almost perfectly. This is **overfitting**: the map memorizes the pairs it was fitted on. On new pairs it is at chance level every time (0.000 to 0.004, against a chance of 0.001).
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Suppose you may redraw the second writer's notes with thousands of adjustable knobs, using a few people whose lists you know should match. You can make those few match perfectly, even between lists written about two different towns. Only people you never tuned on reveal whether the lists really agree.
-
-</div>
 
 <div class="box def" markdown="1">
 <p class="box-title">Rule</p>

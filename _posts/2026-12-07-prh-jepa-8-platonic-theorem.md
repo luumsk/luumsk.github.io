@@ -23,16 +23,16 @@ The source is Balestriero & LeCun, [*Proving and Improving the Platonic Represen
 
 **Code:** every number in this post comes from [`post8_theorem.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post8_theorem.py) (NumPy only, runs in about a second).
 
-**One analogy for the whole post.** Two people map the same city without ever meeting: one from street photos, the other from street names. The theorem says when their maps must be the same map, turned differently on the table.
+What each piece does:
 
-| piece | role in the analogy | job |
-|---|---|---|
-| states $$z$$, positive pairs $$\pi$$ | the city's streets, and which streets are next to each other | the only thing the loss sees |
-| rendering $$g_m$$ | the clues: street photos or street names | tell streets apart, nothing more (§2) |
-| encoder $$f_m$$ | one mapmaker | place every street on a sheet |
-| whitening $$\Omega$$ | the rule "use the whole sheet, evenly" | block collapse ([part 5](/blog/2026/prh-jepa-5-collapse/)) |
-| rotation $$Q_m$$ | how each finished map lies on the table | the one freedom left (§3) |
-| paired examples | landmarks known to be the same place on both maps | fix the turn (§4) |
+| piece | job |
+|---|---|
+| states $$z$$, positive pairs $$\pi$$ | the only thing the loss sees |
+| rendering $$g_m$$ | tell states apart, nothing more (§2) |
+| encoder $$f_m$$ | place every state in $$\R^k$$ |
+| whitening $$\Omega$$ | block collapse ([part 5](/blog/2026/prh-jepa-5-collapse/)) |
+| rotation $$Q_m$$ | the one freedom left (§3) |
+| paired examples | fix the rotation (§4) |
 
 ## 1. The setting
 
@@ -94,12 +94,6 @@ The proof has to show two things: that encoders and state tables correspond one 
 
 In words: on the states it can actually observe, an encoder is nothing more than a table "state → embedding". What the observations look like (pixels, tokens, their dimension) never enters the loss. In the example, the image vectors and the caption ids play no role beyond telling the states apart. This is the first side of the tension: the loss is blind to what observations look like, so the modality drops out.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-One mapmaker works from street photos, the other from street names. If every photo shows exactly one street and every name names exactly one street, then "which streets are next to each other" is the same question for both. Whether the clues are photos or names does not change the question.
-
-</div>
-
 ## 3. Theorem 1
 
 Lemma 1 rewrites every modality's problem as the **same** problem $$\min_h L_\pi(h)$$ on world states, as soon as $$\pi_1 = \dots = \pi_M = \pi$$. Prop. 1 ([part 6, §3](/blog/2026/prh-jepa-6-spectral-view/)) says what the solutions of that one problem are: for squared loss with whitening and $$\mu_k > \mu_{k+1}$$, exactly $$\{Q\Phi_\pi : Q\in O(k)\}$$, one **rotation orbit**.
@@ -119,12 +113,6 @@ so any two modalities agree up to the single rotation $$Q_m Q_{m'}^\top$$.
 The proof only chains the two facts above: Lemma 1 moves every modality to world states, and Prop. 1 says the solution there is one rotation orbit.
 
 **Proof (App. A.2).** By Lemma 1, $$f$$ minimizes $$L_m$$ if and only if $$f\circ g_m$$ minimizes $$L_\pi$$, for every $$m$$. The minimizers of $$L_\pi$$ form one orbit $$\{Qh^\star\}$$, so $$f_m^\star\circ g_m = Q_m h^\star$$. For one state $$z$$ seen by two modalities: $$f_m^\star(g_m(z)) = Q_m h^\star(z) = Q_m Q_{m'}^\top\, Q_{m'}h^\star(z) = Q_mQ_{m'}^\top\, f_{m'}^\star(g_{m'}(z))$$, using $$Q_{m'}^\top Q_{m'} = I$$. ∎
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Both mapmakers are answering the same question (Lemma 1), and that question has only one correct map, up to how it is turned on the table (Prop. 1). So their two maps must be the same map, each turned its own way. Turning one by $$Q_mQ_{m'}^\top$$ lays it exactly on the other.
-
-</div>
 
 The paper states the scope in the same breath: "in this idealized JEPA setting–one finite world rendered injectively, shared positives, population optima, and minimizers unique up to rotation–the PRH becomes a theorem, for images and texts as for any" modality.
 
@@ -230,12 +218,6 @@ On the five-state world, Procrustes on a few paired states (rows: states whose i
 | all 5 | $$6\times10^{-16}$$ | $$4\times10^{-16}$$ | 0.000 |
 
 With $$k = 2$$, two pairs recover $$Q$$ exactly. One pair is not enough: one vector does not span $$\R^2$$, and the reflection across that vector's line fits the pair perfectly while missing the other states by up to 3.0. The paper's numerical checks find the same: "Procrustes on $$k$$ generic pairs recovers $$Q$$, and $$k - 1$$ pairs admit another exact fit" (App. A.6). In the paper's words, "pairs enter only through one $$k \times k$$ orthogonal matrix, which $$k$$ pairs in general position determine; when the positives differ, more pairs average out the residual misalignment of Theorem 2."
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Two maps of the same city, drawn by people who never met, are identical up to how each was turned on the table. Looking at each map alone, you cannot tell how to turn one onto the other, since both look like equally good maps. Pin two landmarks that you know are the same place, and the turn is fixed.
 
 </div>
 

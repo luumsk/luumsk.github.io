@@ -23,8 +23,6 @@ The sources are papers by Yann LeCun's group: Jing, Vincent, LeCun & Tian, [*Und
 
 **Code:** every number in this post comes from [`post5_collapse.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post5_collapse.py) (NumPy and SciPy, runs in a few seconds).
 
-**One analogy for the whole post.** An embedding is a questionnaire of $$k$$ questions filled in about an input. The two views of an input are two people filling in the questionnaire about the same photo, and training rewards them for giving the same answers.
-
 ## 1. Two kinds of collapse
 
 Collect $$n$$ embeddings $$z_1, \dots, z_n \in \R^k$$ as the rows of a matrix $$Z \in \R^{n\times k}$$. Their **covariance matrix** is
@@ -39,12 +37,6 @@ $$
 <p class="box-title">Complete and dimensional collapse (Jing et al., Sec. 3, Fig. 1)</p>
 - **Complete collapse:** "the embedding vectors collapse to [the] same point." Every eigenvalue of $$C(Z)$$ is 0.
 - **Dimensional collapse:** "the embedding vectors only span a lower dimensional space." Some eigenvalues are 0 (or nearly 0), the others are not.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Complete collapse is a survey where everyone gives the same answer to every question. Dimensional collapse is a survey of 8 questions where the answers to all 8 can be predicted from the answers to 2: there are 8 columns, but only 2 columns' worth of information.
 
 </div>
 
@@ -94,12 +86,6 @@ Take $$\hat\Sigma_0 = I_4$$ and augmentation noise of variance $$a$$ on the last
 | 3 | 20.09, 20.09, 4.48, 4.48 | 20.09, 20.09, 0.050, 0.050 |
 
 With mild noise ($$a = 0.5$$) all four directions grow, at different rates. With strong noise ($$a = 2$$) two of them vanish: dimensional collapse.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Suppose one question asks about something the augmentation changes, like the photo's colour, more than about the photo itself. The two people will rarely agree on it, so the cheapest way to agree is to leave that question blank for every photo. Do this for enough questions and the questionnaire has collapsed to a few.
 
 </div>
 
@@ -165,12 +151,6 @@ Invariance alone collapses completely. Adding the variance term keeps every outp
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Invariance says "agree with your twin". Variance adds "but don't just say nothing". Covariance adds "and don't say the same thing four times". Each rule closes the loophole the previous one left open.
-
-</div>
-
 ## 4. Barlow Twins: the cross-correlation matrix
 
 Barlow Twins works with the **cross-correlation** between the two views instead. With embeddings mean-centered over the batch,
@@ -190,12 +170,6 @@ where $$b$$ runs over the batch and $$i, j$$ over embedding dimensions. $$\mathc
 
 The first term, the **invariance term**, pushes each dimension to be perfectly correlated with itself across the two views. The second, the **redundancy reduction term**, decorrelates different dimensions, "so that the output units contain non-redundant information about the sample." Both terms are minimized together by $$\mathcal C = I$$. Shrinking the embeddings does not help either, because every entry is divided by the standard deviations; as the VICReg paper puts it about Barlow Twins, "because all variables are normalized over a batch, there is no incentive for them to shrink nor expand" (Sec. 3).
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Barlow Twins grades the two questionnaires side by side. Answer 3 of one person should track answer 3 of the other perfectly across photos (the diagonal). Answer 3 should tell you nothing about answer 5 (the off-diagonal). Then every question carries something new.
-
-</div>
-
 ## 5. Both are whitening in disguise
 
 **Whitening** ([part 0, §3](/blog/2026/prh-jepa-0-toolkit/)) means centered embeddings with identity covariance: $$\E z = 0$$, $$\E zz^\top = I_k$$. VICReg's variance and covariance terms are both zero exactly when $$C(Z)$$ is diagonal with entries at least $$\gamma^2$$. Turn them into a hard constraint at $$\gamma = 1$$ with the mean fixed, and the constraint is whitening. The JEPA theorem paper states it this way (App. A.1): VICReg (with the mean fixed) and Barlow Twins (with $$\lambda = 1$$) fit its objective "only in a whitened hard-constraint limit, where their minimizers are those of Proposition 1."
@@ -213,12 +187,6 @@ $$
 The first two terms are the traces of the two covariance matrices, both $$I_k$$, and the last is the trace of the cross-covariance. Under whitening, minimizing VICReg's invariance term is the same as maximizing $$\tr\,\mathcal C$$, the total correlation between matching dimensions. For Barlow Twins with $$\lambda = 1$$ and whitened views, the loss is $$\lVert \mathcal C - I\rVert_F^2$$. On two whitened 4-dimensional samples the script gives $$1.4638$$ for both sides of the identity, and $$\lVert\mathcal C - I\rVert_F^2 = 0.1371$$.
 
 The same expansion over a population of positive pairs gives $$2k - 2\sum_j\langle h_j, T_\pi h_j\rangle_p$$. That is the first line of the proof part 6 is about.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Under whitening, every question must have answers that vary equally across photos, and no two questions may overlap. That fixes the budget. The only thing left to choose is *which* $$k$$ questions to ask, and matching the two people means asking the questions they agree on most.
-
-</div>
 
 ## 6. An information-theoretic reading
 
@@ -245,12 +213,6 @@ with equality if and only if $$\Sigma$$ is diagonal.
 **Proof.** Let $$\Delta = \operatorname{diag}(\Sigma_{11}, \dots, \Sigma_{kk})$$ and $$R = \Delta^{-1/2}\Sigma\,\Delta^{-1/2}$$, the correlation matrix (ones on the diagonal). Then $$\det\Sigma = \det\Delta\cdot\det R$$, so it suffices to show $$\det R \le 1$$. The eigenvalues $$r_1, \dots, r_k$$ of $$R$$ are positive and sum to $$\tr R = k$$. The determinant is their product, and by the inequality of arithmetic and geometric means, $$\prod_j r_j \le \big(\tfrac1k\sum_j r_j\big)^k = 1$$, with equality only if every $$r_j = 1$$, i.e. $$R = I$$. ∎
 
 For a $$2\times2$$ correlation matrix with off-diagonal $$\rho$$, $$\log\det = \log(1 - \rho^2)$$: $$-0.288$$ at $$\rho = 0.5$$, $$-1.661$$ at $$0.9$$, $$-3.917$$ at $$0.99$$, against $$0$$ for the diagonal sum. So, in the paper's words, the objective is maximized "by diagonalizing the covariance matrix and increasing its diagonal elements". Minimizing off-diagonal entries is VICReg's covariance term. For the diagonal, the paper replaces the sum of log-variances, which is unstable near zero, by "an upper bound", which gives VICReg's variance term.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-The determinant is the volume of the cloud of answers. For a fixed spread on each question, the volume is largest when the questions are independent; if two questions overlap, the cloud is squashed into a thinner, tilted shape. A questionnaire with more volume tells more photos apart, so maximizing volume means asking independent questions with widely spread answers.
-
-</div>
 
 ## 7. EMA and stop-gradient: the heuristic route
 

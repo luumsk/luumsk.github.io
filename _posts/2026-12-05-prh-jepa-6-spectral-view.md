@@ -23,8 +23,6 @@ The sources are Balestriero & LeCun, [*Proving and Improving the PRH with JEPAs*
 
 **Code:** every number in this post comes from [`post6_spectral.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post6_spectral.py) (NumPy and SciPy, runs in about a second).
 
-**One analogy for the whole post.** The world's states are houses in two villages joined by one road. Positive pairs are next-door neighbours. An embedding coordinate gives every house a number, and the JEPA wants numbers that neighbours agree on.
-
 ## 1. The positive-pair graph
 
 The theorem paper works on a world small enough to write down (Sec. 2.1).
@@ -51,12 +49,6 @@ The two "bridge" states 2 and 3 have three neighbours each; the others have two.
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Think of two villages connected by one road. Positive pairs are "people who live next door". Most neighbour pairs stay inside a village; only the two houses at the ends of the road have a neighbour in the other village.
-
-</div>
-
 ## 2. The Markov operator and its eigenfunctions
 
 An embedding of the world is a function $$h: \mathcal Z \to \R^k$$; one coordinate is a function $$h_j: \mathcal Z \to \R$$, i.e. a vector with one entry per state. The paper's key operator (App. A.1) is:
@@ -70,12 +62,6 @@ $$
 $$
 
 $$T_\pi h$$ replaces the value at each state by the average value over its positive partners. Each row of $$D^{-1}\Pi$$ sums to 1: it is the transition matrix of a random walk that steps from $$z$$ to a positive partner.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Give every house in the two villages a number, say its temperature. Applying $$T_\pi$$ once replaces each house's number by the average of its neighbours'. Numbers that hardly change under this averaging are smooth across the graph; numbers that flip sign between neighbours are rough. The eigenvalues sort functions from smoothest ($$\mu = 1$$, a constant) to roughest.
 
 </div>
 
@@ -195,12 +181,6 @@ No random whitened embedding beats the bound; the spectral embedding meets it ex
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-The loss asks for coordinates that barely change when you step to a neighbour: "slow" functions on the graph. Whitening forbids the trivial slow function (a constant) and forbids repeating a coordinate. The slowest allowed coordinate is the one that changes only where the graph is thinnest, at the bridge: +1 on one village, −1 on the other.
-
-</div>
-
 ## 4. Learning it by gradient descent
 
 The proof says where the minimum is; it does not say gradient descent finds it. On this example it does. Take $$k = 1$$, start from a random whitened $$h$$, take a gradient step on the loss, and re-whiten. The gradient of $$\sum_{z,z'}\pi(z,z')(h(z) - h(z'))^2$$ in $$h(z)$$ is $$4\sum_{z'}\pi(z,z')(h(z) - h(z')) = 4\,(D h - \Pi h)(z)$$. Scaling it by $$1/p(z)$$ gives $$4(h - T_\pi h)$$, so a step of size 0.1 is
@@ -231,12 +211,6 @@ The gap condition $$\mu_k > \mu_{k+1}$$ is not a technicality. In the two-triang
 | $$\phi_1, \phi_2, \cos(0.4)\,\phi_3 + \sin(0.4)\,\phi_4$$ | 5.7427 |
 
 All three are minimizers, but they span different spaces ($$\phi_4$$ is orthogonal to the span of $$\phi_1, \phi_2, \phi_3$$). No rotation turns one into another. Two JEPAs trained on this world with $$k = 3$$ could both be optimal and still disagree on their third coordinate. Part 8 turns the gap into the condition for two modalities to agree.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Inside each village, the two outer houses are placed exactly alike. So "number the outer houses of the left village differently" and "number the outer houses of the right village differently" are equally good third coordinates. Two careful JEPAs can pick different ones, and no rotation makes them agree. A gap means the top-$$k$$ list has a clear cut-off.
-
-</div>
 
 The paper flags one more limit right after Prop. 1. LeJEPA's SIGReg term (part 7) asks for the full distribution $$\mathcal N(0, I_k)$$, not just whitening. It "is rotation invariant and has the same second moments; Proposition 1 does not cover uniqueness under its full-distribution constraint, which we leave as an assumption."
 

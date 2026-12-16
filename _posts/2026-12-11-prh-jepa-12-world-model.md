@@ -23,8 +23,6 @@ The source is Assran et al., [*V-JEPA 2: Self-Supervised Video Models Enable Und
 
 **Code:** every toy number in this post comes from [`post12_world_model.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post12_world_model.py) (NumPy only, runs in about a second).
 
-**One analogy for the whole post.** Think of someone using an unfamiliar kitchen. They already know what kitchens look like. They learn what their hand does to things on the counter. Then, to put a cup in the sink, they picture the result of a few possible moves and pick the one that looks most like "cup in the sink".
-
 ## 1. Two stages
 
 **Stage 1: a video JEPA.** V-JEPA 2 is trained like V-JEPA (part 4, §7): predict the representation of masked parts of a video from the visible parts, with an L1 loss, a stop-gradient, and a target encoder that is a moving average of the encoder (Sec. 2.1, eq. 1). It is trained on over a million hours of internet video.
@@ -34,12 +32,6 @@ The source is Assran et al., [*V-JEPA 2: Self-Supervised Video Models Enable Und
 - $$z_k = E(x_k)$$ is the frozen encoder's representation of frame $$x_k$$ (a $$16\times16\times1408$$ feature map);
 - $$s_k \in \R^7$$ is the hand's state: 3 numbers for position, 3 for orientation, 1 for the gripper;
 - $$a_k = s_{k+1} - s_k$$ is the **action**: the change in hand state between two frames.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Stage 1 is knowing what kitchens look like: what matters in a scene. Stage 2 is learning what your own hand *does* to things on the counter. Because the seeing part is frozen, the second stage only has to learn the effect of actions in an already meaningful space.
-
-</div>
 
 ## 2. Training the predictor
 
@@ -111,12 +103,6 @@ for _ in range(iters):                                    # cross-entropy method
 **One step.** Start at (0, 0), goal at (0, −0.1). Over a 41 × 41 grid of actions, the energy is lowest at $$a = (0.00, -0.10)$$, exactly the true action (energy 0.067). Doing nothing costs 2.523, and the opposite action (0, +0.1) costs 5.128. The paper reports the same shape for its real robot: the energy "achieves its minimum near the ground-truth action" and is "relatively smooth and locally convex".
 
 **Closed loop.** 20 random start–goal pairs, mean distance 0.895 apart. Plan one step with CEM (200 samples, 20 kept, 10 rounds), execute, repeat 15 times. Mean final distance: 0.004. All 20 episodes end within 0.05 of the goal.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-To put the cup in the sink, you picture a few possible moves, ask of each "what would I see after this?", and keep the moves whose result looks most like the goal. The model does the same, but it never imagines pixels, only representations, which is much cheaper. Then it makes one move, looks again, and re-plans.
 
 </div>
 

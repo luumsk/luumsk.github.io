@@ -15,15 +15,13 @@ math: true
 
 The resulting loss, LeJEPA, has one trade-off weight and no stop-gradient or teacher network. The JEPA theorem paper trains its encoders with it.
 
-**The story of this post in one paragraph.** Whitening fixes the covariance of the embeddings, but many very different clouds share one covariance, including nearly collapsed ones. LeJEPA asks for the whole shape: an isotropic Gaussian. The post has two halves. **Why that shape:** a frozen encoder will be read by probes trained later on tasks nobody knows yet, and the isotropic Gaussian is the shape that makes the worst such probe as good as possible (§2–3). **How to enforce it:** checking a high-dimensional shape directly is expensive, but a shape is fixed by all its one-dimensional shadows, so it is enough to test random projections against $$\mathcal N(0,1)$$ (§4). The test must be both strict and safe to train with; moments fail one or the other, and the Epps–Pulley test passes both (§5–6). The result is the training objective used by the theorem paper of part 8.
+**The story of this post in one paragraph.** Whitening fixes the covariance of the embeddings, but many very different clouds share one covariance, including nearly collapsed ones. LeJEPA asks for the whole shape: an isotropic Gaussian. The post has two halves. **Why that shape:** a frozen encoder will be read by probes trained later on tasks nobody knows yet, and the isotropic Gaussian is the shape that makes the worst such probe as good as possible (§2–3). **How to enforce it:** checking a high-dimensional shape directly is expensive, but a shape is fixed by all its one-dimensional projections, so it is enough to test random projections against $$\mathcal N(0,1)$$ (§4). The test must be both strict and safe to train with; moments fail one or the other, and the Epps–Pulley test passes both (§5–6). The result is the training objective used by the theorem paper of part 8.
 
 <!--more-->
 
 The source is Balestriero & LeCun, [*LeJEPA: Provable and Scalable Self-Supervised Learning Without the Heuristics*](https://arxiv.org/abs/2511.08544), Sections 2–5 and Appendix B. Notation follows [part 0](/blog/2026/prh-jepa-0-toolkit/); characteristic functions are in its §9.
 
 **Code:** every number in this post comes from [`post7_lejepa.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post7_lejepa.py) (NumPy only, runs in about a second).
-
-**One analogy for the whole post.** Think of the cloud of embeddings as a lump of clay. LeJEPA wants to shape it into a smooth, round ball, and since it cannot see the whole lump at once, it checks the shape by the shadows it casts.
 
 ## 1. What LeJEPA asks of a JEPA
 
@@ -78,12 +76,6 @@ The anisotropic embedding carries the same total variance, but its probe varies 
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-A later user will measure the clay along a direction of their choosing. Where the lump is squashed thin, that measurement is like a ruler with very fine, faint marks: the probe has to read a large coefficient off a small signal, so noise is amplified, and the ridge penalty, which dislikes large coefficients, shrinks exactly that coefficient the most. A round ball of the same total size gives every direction a readable scale.
-
-</div>
-
 ## 3. Nonlinear probes: the isotropic Gaussian
 
 For $$k$$-NN and kernel probes the paper computes the **integrated square bias** (ISB): the probe's squared bias averaged over query points.
@@ -115,15 +107,9 @@ is the **Fisher information** of $$p$$ as a location family: how sharply $$p$$ c
 
 The Laplace density has a kink at 0, so its score $$-\operatorname{sign}(x)/b$$ jumps there and $$J = 1/b^2 = 2$$: twice the Gaussian's at the same variance.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-A nearest-neighbour probe pinches off a small piece of the clay and averages the labels inside it. If the clay has lumps or kinks inside the piece, more points sit on one side than the other, and the average is pulled off-centre: that is the bias. The smoothest possible clay for a given size is the Gaussian, and the evenest is round.
-
-</div>
-
 **Design principle.** In the paper's words: "embeddings $$f_\theta(x)$$ should follow an isotropic Gaussian distribution to minimize worst-case risk across downstream tasks." The rest of the paper is about enforcing that during training.
 
-## 4. Testing a distribution through one-dimensional shadows
+## 4. Testing a distribution through one-dimensional projections
 
 Asking the embedding distribution $$P_\theta$$ to equal a target $$Q = \mathcal N(0, I_K)$$ is framed as a **hypothesis test** (eq. 2): the null hypothesis $$H_0: P_\theta = Q$$ against $$H_1: P_\theta \neq Q$$. A test statistic is a number that is small when the samples look like $$Q$$; minimizing it pushes $$P_\theta$$ toward $$Q$$. Multivariate tests cost at least $$O(N^2)$$, so the paper reduces the problem to one dimension.
 
@@ -152,12 +138,6 @@ $$
 $$
 
 **S**ketched **I**sotropic **G**aussian **Reg**ularization, with a univariate test $$T$$; the paper recommends Epps–Pulley (§6). The directions are random unit vectors, resampled at every step (Algorithm 1 uses 256).
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-You cannot see the high-dimensional lump directly, but you can shine a light from any angle and look at its shadow. Two lumps that cast identical shadows from every angle are the same shape. SIGReg checks a few random shadows per step, different ones each time, and pushes each shadow toward the shadow of a perfect ball.
 
 </div>
 
@@ -200,12 +180,6 @@ The first five moments agree, yet the distribution is three spikes: a nearly col
 
 **Moments are unstable.** The gradient of the $$k$$-th moment involves $$(a^\top f_\theta(x))^{k-1}$$, so a single large embedding produces a huge gradient (Sec. 4.2.1: the gradient norm scales as $$O(k)$$ and the variance of its estimate as $$O(k^2 m_{2(k-1)})$$). Higher moments identify the distribution better but train worse: "training stability and identifiability can not be achieved simultaneously."
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Describing each shadow by a few summary numbers (its width, its lopsidedness, how heavy its edges are) lets lumpy shapes through, like the three spikes above, which match a ball's first five numbers. Adding higher summaries closes some gaps but makes the check hypersensitive: one crumb of clay far out dominates the fourth or sixth power.
-
-</div>
-
 ## 6. The Epps–Pulley test
 
 The **empirical characteristic function** (ECF) of projected samples $$z_1, \dots, z_N$$ is $$\hat\phi(t) = \frac1N\sum_{j}e^{itz_j}$$, an average of points on the unit circle. The test compares it with the target's characteristic function $$\phi(t) = e^{-t^2/2}$$:
@@ -246,12 +220,6 @@ $$
 where $$\phi_P$$ is the true characteristic function of the projections: the $$N$$ terms with $$j = l$$ equal 1, and each of the others factorizes into $$\phi_P(t)\overline{\phi_P(t)}$$. This is the paper's $$\E\hat L_N = L + \frac1N\int w(t)\big(1 - \lvert\phi_P(t)\rvert^2\big)dt$$. At $$t = 1$$ for Gaussian samples, the formula gives 0.4074 for $$N = 16$$ (simulated 0.4072) and 0.3703 for $$N = 256$$ (simulated 0.3712), against the true $$\lvert\phi(1)\rvert^2 = 0.3679$$.
 
 The same calculation gives the **null level** of $$EP$$: for exact $$\mathcal N(0,1)$$ samples, $$\E\,EP \to \int(1 - e^{-t^2})e^{-t^2/2}dt = \sqrt{2\pi} - \sqrt{2\pi/3} = 1.059$$. Over 300 draws of 2,000 samples: mean 1.108, standard deviation 1.022, 95th percentile 3.089. Those are the reference values used in §4–5.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-The characteristic function wraps each point of a shadow around a circle at speed $$t$$ and takes the average position. However far out a crumb of clay lands, it is still one point on the circle, so it can move the average only a little. A moment, by contrast, gives a crumb at 300 a weight of $$300^4$$.
-
-</div>
 
 ## 7. The LeJEPA loss
 

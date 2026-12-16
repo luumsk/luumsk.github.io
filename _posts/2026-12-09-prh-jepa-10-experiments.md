@@ -24,8 +24,6 @@ The source is Balestriero & LeCun, [*Proving and Improving the PRH with JEPAs*](
 
 **Code:** every derived number comes from [`post10_experiments.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post10_experiments.py) (NumPy only, runs instantly).
 
-**One analogy for the whole post.** As in parts 8 and 9, the image encoder and the text encoder are two mapmakers of the same city who never meet. The experiments check how well their maps line up after one turn, and which way of preparing the description-mapmaker's clues makes the maps line up best.
-
 ## 1. The protocol
 
 <div class="box def" markdown="1">
@@ -72,12 +70,6 @@ R@5 follows the same order: .133, .095, .077 and .083.
 **Reading.** Every encoder is far above chance, although none of them ever saw an image. The gap between good and bad views is .015 in mutual 10-NN and .017 in R@1. The seed half-ranges are only .001–.003. The paper adds that the ranking "holds in every seed". With only three seeds, that per-seed ordering is the stronger evidence.
 
 **The control.** One more run trains next-token prediction on two captions of the same image, `[CLS] a [SEP] b [SEP]`. It sees exactly the information that good views use. Yet it "barely moves": .042 → .043 in mutual 10-NN, .021 → .023 in R@1. So the gain comes from using the captions as JEPA **views**, not from knowing that they describe the same image.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Hand the description-mapmaker two descriptions of the same street. Asking them to copy out the second one word for word (next-token prediction) is not the same as asking what the two descriptions agree on (a good-view JEPA). Copying still spends effort on every word choice, and only the agreement is about the street.
-
-</div>
 
 **Theory tested.** Prop. 3 (good views spend no direction on the nuisance) and the heuristic reading of Prop. 4 (next-token prediction behaves like bad views). As that reading predicts, masked spans and next-token prediction nearly coincide.
 
@@ -186,12 +178,6 @@ The first two terms are a floor set by the bad views, which rises with $$\log M$
 
 The paper is explicit about what the law is: its exponents "are poorly identified", and it is "an empirical summary of one recipe, not a consequence of Theorem 4".
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Good views are a shortcut and extra samples are the long road. Both lead to the same alignment. With this recipe, halving the share of good views costs about ten times more training.
-
-</div>
-
 ## 7. Using the rotation
 
 **A captioner built from one rotation (Sec. 5.1).** A decoder is trained on text only: it learns to rebuild each caption from that caption's frozen JEPA embedding. To caption an image, embed it with frozen DINOv2, apply the rotation, and decode. The rotation is the only part fitted on image–caption pairs.
@@ -199,12 +185,6 @@ Good views are a shortcut and extra samples are the long road. Both lead to the 
 The decoder is trained with Gaussian noise added to its input, and the noise level is computed, not tuned. After the rotation, an image and its caption have mean cosine $$c\approx.3$$. Noise of relative size $$\sigma$$ leaves an expected cosine of $$(1+\sigma^2)^{-1/2}$$. Setting the two equal gives $$\sigma = (c^{-2}-1)^{1/2} \approx 3.18$$ at $$c = .30$$ (3.30 at .29, 2.86 at .33). The paper uses $$\sigma = 3$$, and transfer peaks there (Fig. 13). The captioner reaches CIDEr .396 on Flickr (on a 0–1 scale), nine times a random rotation. The best configuration changes several parts at once: a language model fine-tuned on text only as the decoder, a text JEPA trained on web text, DINOv2 ViT-g and DINOv3 ViT-L as image encoders, a map fitted on all 30k Flickr pairs, and a consensus of 32 sampled captions. It reaches .838 on COCO. Still, only the map is fitted on image–caption pairs.
 
 The most direct test of "equal up to a rotation" compares maps fitted on the same 30k Flickr pairs. A free linear map does a little better on Flickr (CIDEr .531 against .504) but loses a fifth on COCO (.635 against .802). A map that can fit anything fits Flickr; a rotation, which can only turn one space onto the other, carries over to new images.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Lay one map on the other. If you may stretch and bend it as well as turn it, you can make it fit the landmarks you checked, whether or not the maps agree. If you may only turn it and it fits anyway, the two maps really had the same shape, and it will fit landmarks you never checked: here, new images.
-
-</div>
 
 **Alignment with no pairs at all (Sec. 5.2).** Prop. 2 says that means and covariances cannot find the rotation, but the shape of a finite sample can. The paper reuses a published pair-free method (Schnaus et al.) with its code and protocol unchanged. Its 109M good-view JEPA reaches 64.4% top-5 zero-shot accuracy on ImageNet-100. The best number in that method's own paper is 56%, and Qwen3-8B, rerun under identical conditions, reaches 47.6%. Next-token prediction on the same texts fails in half of its runs.
 

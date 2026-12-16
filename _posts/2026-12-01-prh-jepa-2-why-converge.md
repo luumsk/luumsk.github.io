@@ -22,8 +22,6 @@ The source is Huh et al., [*The Platonic Representation Hypothesis*](https://arx
 
 **Code:** every number in this post comes from [`post2_pmi.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post2_pmi.py) (NumPy only, runs in a few seconds).
 
-**One analogy for the whole post.** Two people keep a diary of the same weather, day after day. One keeps it in photos, the other in words. The question of this post is why two models, each reading one diary, would learn the same thing.
-
 ## 1. Three pressures toward one solution
 
 Training a model means searching for the best function in a large set of candidates. The paper writes this search as (Sec. 3):
@@ -48,12 +46,6 @@ The paper attaches one hypothesis to each ingredient:
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Think of a puzzle with more and more clues. Every new clue (task or data point) rules out some answers, until very few fit them all. A bigger model can try more candidate answers, so it is more likely to find one that fits. And when several still fit, a preference for simple answers breaks the tie in the same way for every model.
-
-</div>
-
 These are hypotheses, not theorems. They explain why the set of good solutions might shrink, but not what the last remaining solution looks like. Section 4 of the paper offers one concrete answer, which it calls "one concrete candidate for the form of the platonic representation; other candidates could be arrived at from other modeling assumptions". The rest of this post works through it.
 
 ## 2. An idealized world
@@ -68,12 +60,6 @@ To get a precise answer, the paper simplifies the world a lot.
 </div>
 
 **Deterministic** means the same event always gives the same observation. **Bijective** means the mapping is one-to-one in both directions: two different events never look the same, and every observation belongs to exactly one event. So an observation is just the event under another name. Nothing is lost and nothing is added. This assumption carries most of the argument below.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-In the two diaries, every rainy day gets the same rain photo and the word "rainy", and no two kinds of weather share a photo or a word. Each diary is the weather under another name: nothing lost, nothing added. So any count about the weather, such as how often rain follows cloud, is the same in both diaries.
-
-</div>
 
 A footnote in the paper offers a looser reading: an "event" can be anything that indexes observations, and the joint distribution of these indices is itself "the platonic reality".
 
@@ -179,12 +165,6 @@ The best possible score of a binary NCE learner is $$g^\star = K_{\text{PMI}} + 
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Shown two diary pages, the learner must say whether they come from neighbouring days or were drawn at random. The most useful clue is: how much more often do these two kinds of weather sit side by side than chance would predict? That clue is exactly PMI. A learner that plays the game as well as possible is forced to discover it, without ever being told about PMI.
-
-</div>
-
 **The InfoNCE version.** SimCLR-style learners play a slightly different game, called InfoNCE (eq. 26). They are shown one anchor $$x$$ and $$K + 1$$ candidates: one real partner and $$K$$ random ones. They must pick the real partner, using a softmax over the scores $$e^{g(x, \cdot)/\tau}$$, where $$\tau$$ is a temperature. The loss is a cross-entropy, so it is smallest when the softmax equals the true probability that candidate $$i$$ is the real partner. Bayes' rule gives that probability:
 
 $$
@@ -248,12 +228,6 @@ K_{\text{PMI}}(z_a, z_b) = \langle f_X(x_a), f_X(x_b)\rangle - c_X = \langle f_Y
 $$
 
 In plain words: a perfect contrastive learner on images and a perfect contrastive learner on text both measure similarity as the PMI of the world's events, up to a constant. The paper's summary: "find an embedding in which similarity equals PMI".
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-The photo-diary model and the word-diary model answer the same question, "which kinds of weather sit side by side?", about the same weather. There is only one correct answer, so both must give it, each written in its own coordinates. Their similarity tables then match, and the embeddings differ only by a rotation.
 
 </div>
 

@@ -21,8 +21,6 @@ The theory comes from Balestriero & LeCun, [*Proving and Improving the PRH with 
 
 **Code:** every number in this post comes from [`post13_checklist.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post13_checklist.py) (NumPy and SciPy, runs in a few seconds).
 
-**One analogy for the whole post.** A patient's anatomy is a building, and each scan is a photograph of it. The scanner is the camera: every photo it takes carries its colour cast and lens, whatever building is in front of it.
-
 ## The simulated world
 
 We need a world where we know the truth: what is anatomy and what is scanner. A real MRI simulation is far beyond a blog post, so we use a **linear stand-in** that keeps only the structure that matters.
@@ -73,12 +71,6 @@ A JEPA learns whatever its two views reliably share. If a nuisance is shared by 
 | same patient, different scanners | 0.899 / 0.939 | 0.001 / 0.001 |
 
 With masked copies, about half of the embedding describes the scanner. Pairing two scans of the same patient does **not** help if they come from the same scanner. Only the cross-scanner design removes the scanner. Its $$\rho$$ is still below 1, because each scan's own noise $$e$$ is also a nuisance that the views do not share, and the encoder spends a little on it.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-If the two photos in every training pair come from the same camera, the easiest thing for them to agree on is often the camera's colour cast, not the building. Taking the two photos on different days (masked copies vs. two sequences in one session) does not help while the camera stays the same. To learn only the building, pair photos taken with different cameras.
 
 </div>
 
@@ -144,12 +136,6 @@ Each sequence's encoder is trained separately. A rotation is fitted on 2,000 oth
 | same patient, different scanners | same | 0.102 | 1.31 | 0.035 |
 
 Evaluated on T1 and FLAIR from the same session, the masked-copy encoders look as aligned as the good ones (0.113 vs 0.106), and even slightly better. That alignment is about the scanner, not the anatomy: on pairs from different scanners it drops to 0.017, barely above chance. The cross-scanner encoders give the same answer either way.
-
-</div>
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-To test whether two encoders agree on the building, do not compare photos taken with the same camera: they match on the colour cast even when the encoders know nothing about the building. Compare photos from different cameras, and only agreement about the building is left.
 
 </div>
 

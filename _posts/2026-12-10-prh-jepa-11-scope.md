@@ -23,16 +23,6 @@ The source is Balestriero & LeCun, [*Proving and Improving the PRH with JEPAs*](
 
 **Code:** every number in this post comes from [`post11_scope.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post11_scope.py) (NumPy only, runs in about a second).
 
-**One analogy for the whole post.** As in parts 8–10, two mapmakers draw the same city without meeting. Each limit below is a way their working conditions differ from the theorem's perfect ones. A blurring limit makes their maps a little shaky; a changing limit makes them draw a different map.
-
-| in the theorem | in the analogy |
-|---|---|
-| world state $$z$$ | a street |
-| modality | one mapmaker (photographs or descriptions) |
-| positive pair | one walk between two neighbouring streets |
-| embedding | the map |
-| rotation $$Q$$ | turning one map to lay it over the other |
-
 ## 1. The paper's own summary
 
 The conclusion states the limits in two sentences. Our theorems, it says, "are population statements over a finite world with injective renderings and matched marginals; real modalities are lossy, and finite-sample training relies on the network's inductive bias." And: "no experiment meets the hypotheses of Theorem 1 exactly."
@@ -64,12 +54,6 @@ Theorem 2 already does part of the job. Apply it to the two **estimated** kernel
 
 **What would remove the limit.** Two things are missing. First, a bound on how far an estimated kernel is from $$K_\pi$$ after $$n$$ samples; standard concentration results would give one, and with Theorem 2 they would give a finite-sample theorem for spectral solutions. Second, and harder: real encoders are networks trained by gradient descent, not spectral solutions computed from a kernel. In the paper's words, finite-sample training "relies on the network's inductive bias" (the solutions a given architecture and optimizer tend to find). No current result covers that.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Each mapmaker learns which streets connect by walking. With a few walks their maps differ; with many walks they converge. The theorem describes the map you would get from infinitely many walks.
-
-</div>
-
 So finite data **blurs** the answer: the theorem's prediction is still the right target, reached at a known rate. What is not known is whether a network trained by gradient descent heads for that target at all.
 
 ## 3. One-to-one renderings
@@ -87,12 +71,6 @@ In the 5-state world of part 8, let states 3 and 4 share one caption. The captio
 The paper covers this case only indirectly: "Theorem 2 covers that departure only through the kernel mismatch" (Sec. 2.3). Merging states changes the caption side's kernel, and Theorem 2 bounds the effect of that change. The theorem paper also recalls that Huh et al.'s original argument for the PRH has the same gap: "they note that it fails for lossy observations, which remain open" (Sec. 6).
 
 **What would remove the limit.** A version of Theorem 1 for many-to-one renderings. A natural candidate statement: the lossy modality learns the best embedding that is constant on the states it cannot tell apart. One would then need to bound its distance to the full embedding.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-If the description-mapmaker's clues use one street name for two different streets, they must draw those two streets on one spot. Their map still mostly agrees with the photo-mapmaker's, but never on those two streets.
-
-</div>
 
 So a lossy rendering **changes** the answer: the error of 0.191 is a population value, and more data does not shrink it. Theorem 2 bounds it, but the shared embedding of Theorem 1 no longer exists.
 
@@ -122,12 +100,6 @@ The eigenvalues are $$\mu_0 = 1$$ (the constant $$\phi_0$$, which centring remov
 </div>
 
 **What would remove the limit.** A characterization of the optima with a learned predictor: linear first (as above), then nonlinear, then conditioned on an action or a position. The question that matters for the PRH is whether two modalities' predictors pick the same eigenvectors, and whether the solutions stay unique up to rotation.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Without a predictor, neighbouring streets must get the same mark, so the map records what changes slowly across the city: its districts. With a predictor, neighbouring streets only need marks that can be predicted from each other. "Always the opposite mark" is perfectly predictable too, so the map may record a checkerboard that flips at every corner instead.
-
-</div>
 
 This is the clearest case of a limit that **changes** the answer. Both predictors see the same positives, the same kernel and infinite data, and still learn different subspaces. Part 12's world models all have a learned predictor, so this is the gap between the theorem and them.
 

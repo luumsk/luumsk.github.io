@@ -23,16 +23,16 @@ The source is Balestriero & LeCun, [*Proving and Improving the PRH with JEPAs*](
 
 **Code:** every number in this post comes from [`post9_views.py`](https://github.com/luumsk/luumsk.github.io/blob/main/assets/code/prh-jepa/post9_views.py) (NumPy only, runs in about a second).
 
-**One analogy for the whole post.** As in part 8, two people map the same city without meeting, one from street photos and one from street descriptions. Each has ink for only $$k$$ directions. This post asks what goes wrong when their notes on which streets go together differ, or when their clues carry something that is not about the city at all.
+What each piece does:
 
-| piece | role in the analogy | job |
-|---|---|---|
-| world kernel $$\pi_m$$ | each mapmaker's notes on which streets go together | sets the map (§1) |
-| nuisance $$\nu$$ | where the photographer stood, which words the writer chose | real, but not about the city (§2) |
-| good views | two photos of one street, taken on different days | share only the street |
-| bad views | two smudged copies of one photo | share the street **and** where the photographer stood (§3) |
-| spectral gap $$\delta$$ | how clearly the big districts stand apart from the alleys | protects the main directions (§1) |
-| $$G\in GL(k)$$ | stretching a map and rewriting its legend to match | invisible to a softmax (§5) |
+| piece | job |
+|---|---|
+| world kernel $$\pi_m$$ | sets the embedding (§1) |
+| nuisance $$\nu$$ | real, but not about the world state (§2) |
+| good views | share only the state |
+| bad views | share the state **and** the nuisance (§3) |
+| spectral gap $$\delta$$ | protects the main directions (§1) |
+| $$G\in GL(k)$$ | invisible to a softmax (§5) |
 
 ## 1. If the positives differ, how far apart are the maps? (Theorem 2)
 
@@ -91,12 +91,6 @@ The error grows with the mismatch and always stays below the bound, here at less
 
 </div>
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Two maps drawn from slightly different notes about which streets connect will agree on the big districts, which are clearly separated, and may disagree on small alleys. The bigger the gap between "big" and "small", the less a small disagreement in the notes matters.
-
-</div>
-
 ## 2. What can a direction be wasted on? Nuisance (Theorem 3)
 
 In part 8, each state had exactly one observation. To talk about views, the paper adds a **nuisance** $$\nu$$ to each observation: something about the observation that is not about the world. Examples: which words a caption happens to use, or from which angle a photo was taken. The nuisance is drawn independently of the state. An observation is now $$x = g_m(z, \nu)$$, so one state has many observations.
@@ -132,12 +126,6 @@ and $$\rho(f) = 1$$ if and only if $$f(x)$$ is a function of the world state alo
 
 This bound needs no spectral gap. In words: every direction an encoder spends on its own nuisance is lost for alignment, whatever the other modality learns.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Each mapmaker has ink for $$k$$ directions. A photo-mapmaker who spends one direction recording where each photographer stood has drawn something real, but the description-mapmaker never learns where anyone stood. No turning of the maps can line that direction up. Every such direction is ink spent on something the other map cannot match.
-
-</div>
-
 <div class="box example" markdown="1">
 <p class="box-title">Example: one direction spent on the nuisance</p>
 Take $$k = 2$$ and a state with two standard Gaussian coordinates $$z = (z_0, z_1)$$. Encoder 1 outputs $$(z_0, \nu_1)$$: one direction for the state, one for its nuisance. So $$C_{f_1} = \operatorname{diag}(1, 0)$$ and $$\rho(f_1) = 0.5$$. Encoder 2 outputs $$z$$ itself, so $$\rho(f_2) = 1$$. The bound is $$2k(1 - 0.5) = 2$$. The best rotation, on 200,000 samples, gives $$1.996$$: the bound is tight.
@@ -172,12 +160,6 @@ $$
 2. A product of two operators has eigenvalues $$\alpha_i\beta_j$$ and eigenfunctions $$\psi_i(z)\chi_j(\nu)$$.
 3. The eigenfunctions with $$j \ge 1$$ depend on the nuisance and average to zero once the state is fixed. Each one that enters the top $$k$$ lowers $$\tr\,C_f^{1/2}$$ by one. So $$\rho = 1 - r/k$$, and Theorem 3 gives the error $$2k(1-\rho) = 2r$$.
 4. The largest nuisance eigenvalue is $$\alpha_0\beta_1 = \beta_1$$. It enters the top $$k$$ exactly when it beats the $$k$$-th state eigenvalue, $$\alpha_k\beta_0 = \alpha_k$$.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Give the photo-mapmaker two smudged copies of the same photo as a matching pair. The copies always share the camera angle, so the easiest thing to match them on is often the angle, not the street. Two photos of the same street taken on different days share only the street. A JEPA learns whatever its two views reliably share, so the choice of views decides what ends up on the map.
-
-</div>
 
 <div class="box example" markdown="1">
 <p class="box-title">Example: 3 states × 2 nuisances, a nuisance that survives corruption more and more</p>
@@ -218,12 +200,6 @@ Good views induce the world's own kernel, with $$\tau_m = 0$$. That gives Theore
 
 On a synthetic world (Fig. 4), weak bad views need a "reach" $$\Delta$$ that shrinks with the number of samples per state $$N$$, roughly as $$\log N/N$$. If the reach is so large that it crosses scenes, alignment stops improving (it caps at .95 there). Good views align exactly with one sample per state.
 
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-With good views, the notes "these two streets go together" are written by the city itself: any two photos of one street are paired. With smudged copies, two different photos get paired only when their smudges happen to look alike. With few photos per street such coincidences are rare and the notes have gaps; with many photos they chain up into a full street. The mapmaker with smudged copies needs far more photos to write the same notes.
-
-</div>
-
 ## 5. Is next-token prediction a JEPA? Yes, with bad views (Proposition 4)
 
 Language models are the usual text side of the PRH. Embed a context $$c$$ as $$h(c)\in\R^k$$ and each token $$v$$ by an output vector $$w_v$$. The next-token loss with a softmax splits into two terms (eq. 6):
@@ -262,12 +238,6 @@ The log-partition tends to the largest logit, and the loss to the margin $$2 - 1
 | $$Gh$$ (same logits) | 0.297 | 0.533 |
 
 Two language models that make identical predictions can still disagree on neighbours and on CKA. This is the gap anticipated in [part 1](/blog/2026/prh-jepa-1-what-prh-claims/): mutual-kNN and CKA ignore rotations, but not general linear maps.
-
-<div class="box intuition" markdown="1">
-<p class="box-title">Intuition</p>
-Stretch a map along one axis and squeeze it along another, then change the legend to compensate. Every reading taken through the legend stays the same. But which towns look closest to each other has changed. A softmax only reads through the legend, so it cannot tell the two maps apart; a neighbour-based metric can.
-
-</div>
 
 **The paper's reading, and its status.** The positives of next-token prediction are a prefix and its continuation within one document. So its kernel links texts through shared wording, like masked-span JEPAs, and not through shared world states. A prefix and its continuation share their document's nuisance: the author's words and style. By Prop. 3, next-token prediction should therefore spend directions on that nuisance, and align with vision worse than a good-view JEPA. The paper is clear that this is a heuristic: Prop. 3 assumes one encoder and a kernel on one space, so this is "a prediction to test rather than a corollary". Part 10 looks at the test.
 
