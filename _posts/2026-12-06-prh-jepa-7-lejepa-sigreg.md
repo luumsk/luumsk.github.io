@@ -82,9 +82,11 @@ For $$k$$-NN and kernel probes the paper computes the **integrated square bias**
 
 <div class="box result" markdown="1">
 <p class="box-title">Theorem 1 (Balestriero & LeCun 2025, Sec. 3.2; proofs in App. B.4, B.7)</p>
-Under regularity conditions (App. A), the ISB of radius-$$r_0$$ $$k$$-NN equals $$\frac{r_0^4}{(K+2)^2}\tau_g^2\,J(p) + O(r_0^4)$$, and the kernel probe's ISB is bounded by a similar expression in $$J(p)$$. "Among distributions with a scalar-based covariance constraint, the isotropic Gaussian is the unique minimizer of the integrated square bias."
+Under regularity conditions (App. A), the ISB of radius-$$r_0$$ $$k$$-NN equals $$\frac{r_0^4}{(K+2)^2}\tau_g^2\,J(p) + o(r_0^4)$$, and the kernel probe's ISB is bounded by a similar expression in $$J(p)$$. "Among distributions with a scalar-based covariance constraint, the isotropic Gaussian is the unique minimizer of the integrated square bias."
 
 </div>
+
+(The paper writes the remainder as $$O(r_0^4)$$, which would be as large as the main term. Its own expansion of the bias has an $$o(r_0^2)$$ remainder (App. B.3), so the squared bias has an $$o(r_0^4)$$ one, as written here.)
 
 Here $$p$$ is the density of the embeddings, $$\tau_g$$ a constant of the task, and
 

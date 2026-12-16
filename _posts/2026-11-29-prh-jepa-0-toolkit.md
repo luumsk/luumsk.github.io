@@ -249,7 +249,7 @@ because no entry of an orthogonal matrix is larger than 1 in absolute value. Equ
 
 <div class="box result" markdown="1">
 <p class="box-title">Orthogonal Procrustes</p>
-The best rotation is $$R = UV^\top$$, where $$YX^\top = U\Sigma V^\top$$. The largest achievable $$\tr(R^\top YX^\top)$$ is $$\lVert YX^\top\rVert_*$$. If $$X$$ has rank $$k$$, the solution is unique.
+The best rotation is $$R = UV^\top$$, where $$YX^\top = U\Sigma V^\top$$. The largest achievable $$\tr(R^\top YX^\top)$$ is $$\lVert YX^\top\rVert_*$$. If $$YX^\top$$ has rank $$k$$ (all $$\sigma_i > 0$$), the solution is unique. When $$Y = QX$$, as in post 8, this holds exactly when $$X$$ has rank $$k$$.
 
 </div>
 

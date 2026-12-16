@@ -73,7 +73,7 @@ $$
 W(t)\,u_j = e^{\lambda_j t}\,W(0)\,u_j .
 $$
 
-Along every direction $$u_j$$ where the augmentation varies more than the data ($$\lambda_j < 0$$), the encoder's response decays exponentially to zero. The embedding covariance $$C = W\,\mathrm{Cov}(x)\,W^\top$$ then has rank at most the number of non-negative $$\lambda_j$$. This is Corollary 1: "With strong augmentation, the embedding space covariance matrix becomes low-rank."
+Along every direction $$u_j$$ where the augmentation varies more than the data ($$\lambda_j < 0$$), the encoder's response decays exponentially to zero. As $$t \to \infty$$, the embedding covariance $$C = W\,\mathrm{Cov}(x)\,W^\top$$ (after rescaling by its largest eigenvalue) approaches a matrix of rank at most the number of non-negative $$\lambda_j$$; at any finite time the decaying directions are small but not exactly zero. This is Corollary 1: "With strong augmentation, the embedding space covariance matrix becomes low-rank."
 
 <div class="box example" markdown="1">
 <p class="box-title">Example: four input directions, noise on two</p>
